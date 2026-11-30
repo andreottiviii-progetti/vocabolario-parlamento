@@ -1,4 +1,4 @@
-r"""Misura la velocità della home (index.html): quando compaiono i grafici, quante richieste, quanti KB, quanto JavaScript.
+r"""Misura la velocità di una pagina del sito (la home o qualsiasi altra): quando compaiono i grafici, quante richieste, quanti KB, quanto JavaScript.
 
 Metodo: Playwright (Chromium) con cache vuota a ogni prova; opzione --rallenta = CPU 4 volte più lenta e rete «Fast 3G»
 (1,6 Mbit/s in giù, 750 kbit/s in su, 562,5 ms di attesa), come un telefono medio. Il server locale (--locale) comprime i
@@ -6,7 +6,14 @@ file come GitHub Pages (gzip) e li serve in HTTP/1.1.
 Dentro la pagina un osservatore annota l'istante in cui compare ogni grafico (svg) e ogni «long task» (compito di
 JavaScript oltre 50 ms). Dopo il caricamento prova anche il ridimensionamento della finestra e lo scorrimento.
 
+Sulla home la prova finisce quando per qualche secondo non compare più nessun grafico (comportamento di sempre). Sulle altre
+pagine finisce quando la pagina ha tolto la scritta «Carico i dati…» e per qualche secondo non c'è più nessuna richiesta in
+corso: il tempo «pronta_ms» dice quando la scritta è sparita, cioè quando il contenuto è comparso.
+Con --tutte si misurano in fila tutte le pagine del sito (elenco PAGINE qui sotto, ognuna con un parametro d'esempio valido).
+
 USO   python -I _genera/misura_velocita.py --locale --larghezza 390 --rallenta --prove 3 --nome prima_locale_390_lento
+      python -I _genera/misura_velocita.py --locale --pagina "storia.html?id=tangentopoli-entra-in-aula" --larghezza 390 --rallenta --nome prova
+      python -I _genera/misura_velocita.py --locale --tutte --larghezza 390 --rallenta --prove 1 --nome tutte_prima
       python -I _genera/misura_velocita.py --url https://andreottiviii-progetti.github.io/vocabolario-parlamento/ ...
 Scrive _progetto/velocita/<nome>.json e stampa la mediana delle prove.
 """
@@ -29,7 +36,13 @@ USCITA = os.path.join(SITO, "_progetto", "velocita")
 
 SONDA = r"""
 (() => {
-  const M = window.__m = { svg: [], lt: [], paint: {}, lcp: 0, cls: 0, rem: 0 };
+  const M = window.__m = { svg: [], lt: [], paint: {}, lcp: 0, cls: 0, rem: 0, pronto: 0 };
+  // pagine diverse dalla home: l'istante in cui sparisce la scritta «Carico i dati…» (il contenuto è comparso)
+  const controlla_pronto = () => {
+    if (!window.__altra_pagina || M.pronto) return;
+    if (document.querySelector('#contenuto .carica')) { M.visto = true; return; }
+    if (document.getElementById('contenuto') && (M.visto || document.readyState !== 'loading')) M.pronto = performance.now();
+  };
   const visti = new WeakSet();
   const t0 = () => performance.now();
   function conta(n) {
@@ -42,7 +55,7 @@ SONDA = r"""
       M.svg.push({ t: t0(), w, h, id: q ? q.id : '' });
     });
   }
-  const mo = new MutationObserver(muts => muts.forEach(m => { m.addedNodes.forEach(conta); m.removedNodes.forEach(x => { if (x.nodeType === 1 && (x.tagName === 'svg' || (x.querySelector && x.querySelector('svg')))) M.rem++; }); }));
+  const mo = new MutationObserver(muts => { controlla_pronto(); muts.forEach(m => { m.addedNodes.forEach(conta); m.removedNodes.forEach(x => { if (x.nodeType === 1 && (x.tagName === 'svg' || (x.querySelector && x.querySelector('svg')))) M.rem++; }); }); });
   const avvia = () => mo.observe(document.documentElement, { childList: true, subtree: true });
   if (document.documentElement) avvia(); else document.addEventListener('readystatechange', avvia, { once: true });
   try { new PerformanceObserver(l => l.getEntries().forEach(e => M.lt.push({ t: e.startTime, d: e.duration }))).observe({ type: 'longtask', buffered: true }); } catch (e) {}
@@ -93,11 +106,13 @@ def avvia_server():
     return s, "http://127.0.0.1:%d/" % s.server_address[1]
 
 
-def una_prova(pw, url, larg, rallenta, quieto=2.5, prova_extra=True):
+def una_prova(pw, url, larg, rallenta, quieto=2.5, prova_extra=True, home=True):
     br = pw.chromium.launch()
     alt = 844 if larg < 600 else 900
     ctx = br.new_context(viewport={"width": larg, "height": alt}, device_scale_factor=1)
     pg = ctx.new_page()
+    if not home:
+        pg.add_init_script("window.__altra_pagina = true;")
     pg.add_init_script(SONDA)
     cdp = ctx.new_cdp_session(pg)
     cdp.send("Network.enable")
@@ -131,18 +146,30 @@ def una_prova(pw, url, larg, rallenta, quieto=2.5, prova_extra=True):
     pg.on("pageerror", lambda e: errori.append(str(e)))
     pg.on("console", lambda m: errori.append(m.text) if m.type == "error" else None)
     pg.goto(url, wait_until="commit", timeout=120000)
-    # aspetta che per `quieto` secondi non compaia più nessun grafico, ma almeno 4 s
+    # home: aspetta che per `quieto` secondi non compaia più nessun grafico, ma almeno 4 s.
+    # altre pagine: aspetta che la scritta «Carico i dati…» sia sparita e che per `quieto` secondi non ci sia più nessuna richiesta in corso
     ultimo, t_inizio = -1, time.time()
+    t_cambio = t_inizio
     while True:
         time.sleep(0.5)
         try:
-            n = pg.evaluate("window.__m ? window.__m.svg.length : -1")
+            if home:
+                n = pg.evaluate("window.__m ? window.__m.svg.length : -1")
+            else:
+                # pagine senza #contenuto (testi fissi): pronte quando il documento è caricato
+                n = pg.evaluate("window.__m ? (window.__m.pronto || (document.readyState === 'complete' && !document.getElementById('contenuto') ? (window.__m.pronto = performance.now()) : 0)) : 0")
         except Exception:
             continue
-        if n != ultimo or volo["n"] > 0:
-            ultimo = n; t_cambio = time.time()
-        if time.time() - t_inizio > 4 and time.time() - t_cambio > quieto and n > 0:
-            break
+        if home:
+            if n != ultimo or volo["n"] > 0:
+                ultimo = n; t_cambio = time.time()
+            if time.time() - t_inizio > 4 and time.time() - t_cambio > quieto and n > 0:
+                break
+        else:
+            if not n or volo["n"] > 0:
+                t_cambio = time.time()
+            if time.time() - t_inizio > 4 and time.time() - t_cambio > quieto and n:
+                break
         if time.time() - t_inizio > 200:
             break
     m = pg.evaluate("window.__m")
@@ -161,6 +188,7 @@ def una_prova(pw, url, larg, rallenta, quieto=2.5, prova_extra=True):
         "primo_svg_ms": round(svg[0]["t"]) if svg else None,
         "primo_grande_ms": round(grandi[0]["t"]) if grandi else None,
         "ultimo_svg_ms": round(svg[-1]["t"]) if svg else None,
+        "pronta_ms": round(m.get("pronto", 0)) or None,
         "tav1_ms": next((round(s["t"]) for s in svg if s["id"].startswith("asse")), None),
         "fcp_ms": round(m["paint"].get("first-contentful-paint", 0)),
         "lcp_ms": round(m["lcp"]), "cls": round(m["cls"], 3),
@@ -203,7 +231,24 @@ def una_prova(pw, url, larg, rallenta, quieto=2.5, prova_extra=True):
     return out
 
 
-CHIAVI = ["primo_grande_ms", "ultima_richiesta_ms", "tav1_ms", "ultimo_svg_ms", "fcp_ms", "lcp_ms", "cls", "n_svg", "n_richieste", "n_json", "kb_totali", "kb_json", "kb_js", "long_n", "long_ms", "long_max_ms", "script_s", "altezza_pagina"]
+CHIAVI = ["pronta_ms", "primo_grande_ms", "ultima_richiesta_ms", "tav1_ms", "ultimo_svg_ms", "fcp_ms", "lcp_ms", "cls", "n_svg", "n_richieste", "n_json", "kb_totali", "kb_json", "kb_js", "long_n", "long_ms", "long_max_ms", "script_s", "altezza_pagina"]
+
+
+# pagine del sito, ognuna con un parametro d'esempio valido (per --tutte)
+PAGINE = [
+    "index.html", "parole.html", "parola.html?p=tangentopoli", "primevolte.html", "anni.html", "anno.html?a=1976", "legislature.html",
+    "legislatura.html?id=repubblica-7", "partiti.html", "partito.html?id=PCI", "persone.html", "persona.html?id=camera:p17650",
+    "temi.html", "tema.html?id=1", "esperimenti.html", "esperimento.html?cod=H1", "percorsi.html", "percorso.html?id=prima-repubblica",
+    "fascismo.html", "lingue.html", "esteri.html", "risate.html", "risate_migliori.html", "storie.html", "storia.html?id=tangentopoli-entra-in-aula",
+    "capitolo.html?n=1", "capitolo.html?n=2", "capitolo.html?n=5", "metodo.html", "dati.html", "paper.html", "progetto.html",
+]
+
+
+def riassunto(prove):
+    def med(k):
+        v = [p[k] for p in prove if p.get(k) is not None]
+        return statistics.median(v) if v else None
+    return {k: med(k) for k in CHIAVI}
 
 
 def main():
@@ -215,21 +260,43 @@ def main():
     ap.add_argument("--prove", type=int, default=3)
     ap.add_argument("--nome", required=True)
     ap.add_argument("--pagina", default="index.html")
+    ap.add_argument("--tutte", action="store_true", help="misura in fila tutte le pagine dell'elenco PAGINE (senza prova di ridimensionamento e scorrimento)")
+    ap.add_argument("--solo", help="con --tutte: solo le pagine il cui indirizzo contiene uno di questi pezzi (separati da virgola)")
     a = ap.parse_args()
     srv = None
     if a.locale:
         srv, base = avvia_server()
     else:
         base = a.url
-    url = base + a.pagina
     os.makedirs(USCITA, exist_ok=True)
+    if a.tutte:
+        elenco = PAGINE
+        if a.solo:
+            pezzi = a.solo.split(",")
+            elenco = [x for x in PAGINE if any(z in x for z in pezzi)]
+        risultati = {}
+        with sync_playwright() as pw:
+            for pagina in elenco:
+                prove = [una_prova(pw, base + pagina, a.larghezza, a.rallenta, prova_extra=False, home=pagina.split("?")[0] == "index.html") for _ in range(a.prove)]
+                med = riassunto(prove)
+                risultati[pagina] = {"mediana": med, "errori": [e for p in prove for e in p["errori"]][:5], "richieste": prove[0]["richieste"]}
+                print("%-44s pronta %6s ms  fine rete %6s ms  %5s KB (json %5s, js %4s)  %3s richieste  CPU %5s ms  %s" % (
+                    pagina, med["pronta_ms"], med["ultima_richiesta_ms"], med["kb_totali"], med["kb_json"], med["kb_js"], med["n_richieste"], med["long_ms"],
+                    risultati[pagina]["errori"][:1]), flush=True)
+        with open(os.path.join(USCITA, a.nome + ".json"), "w", encoding="utf-8") as f:
+            json.dump({"larghezza": a.larghezza, "rallenta": a.rallenta, "pagine": risultati}, f, ensure_ascii=False, indent=1)
+        if srv:
+            srv.shutdown()
+        return
+    url = base + a.pagina
+    home = a.pagina.split("?")[0] in ("", "index.html")
     prove = []
     with sync_playwright() as pw:
         for i in range(a.prove):
-            r = una_prova(pw, url, a.larghezza, a.rallenta)
+            r = una_prova(pw, url, a.larghezza, a.rallenta, home=home)
             prove.append(r)
-            print("prova", i + 1, {k: r[k] for k in ("primo_grande_ms", "tav1_ms", "ultimo_svg_ms", "kb_totali", "n_richieste", "long_ms")}, r["errori"][:2], flush=True)
-    med = {k: statistics.median([p[k] for p in prove if p[k] is not None]) for k in CHIAVI}
+            print("prova", i + 1, {k: r[k] for k in (("primo_grande_ms", "tav1_ms", "ultimo_svg_ms") if home else ("pronta_ms", "ultima_richiesta_ms")) + ("kb_totali", "n_richieste", "long_ms")}, r["errori"][:2], flush=True)
+    med = riassunto(prove)
     for k in ("resize", "scroll"):
         if k in prove[0]:
             med[k] = {kk: statistics.median([p[k][kk] for p in prove]) for kk in prove[0][k]}

@@ -7,7 +7,7 @@ PERCHE'
 
 FONTE E METODO (sola lettura in D:\vocabolario-parlamento)
   - Elenco delle parole da controllare (senza doppioni): le parole e le espressioni di js/primevolte.js (PAROLE, ESPR),
-    le parole di dati/prime/scelte.json, quelle di dati/home.json («nate») e quelle di dati/parole/indice.json con la curva
+    le parole di dati/prime/scelte.json, quelle di dati/home.json («nate») e quelle di dati/parole/c con la curva
     che parte dal 1990 o dopo.
   - Comparse: i turni di base_pulita/turni, con gli stessi filtri di g9 (lingua it, non esclusi, non riassunti, senza
     Presidente, segretari e voci collettive); oratore come scritto nel resoconto, persona e partito da
@@ -115,7 +115,7 @@ def elenco():
         origine[norma(w)].append("scelte")
     for r in json.load(open(os.path.join(DATI, "home.json"), encoding="utf-8"))["nate"]:
         origine[norma(r[0])].append("home")
-    for r in json.load(open(os.path.join(DATI, "parole", "indice.json"), encoding="utf-8"))["p"]:
+    for r in indice_parole():
         if r[4] >= 1990:
             origine[norma(r[0])].append("indice")
     return {k: sorted(set(v)) for k, v in origine.items()}
@@ -406,7 +406,7 @@ DECISIONI = {
     "individuare": NN("1851-01-07/camera/18510107/12", "non è una parola nuova: c'è dal 1851 e cresce dopo"),
     "terrorismo": NN("1862-03-20/senato/18620320/79", "non è una parola nuova: c'è dal 1862 (il Terrore della Rivoluzione, le intimidazioni) e cresce dopo"),
     "normativo": NN("1918-04-23/camera/19180423/69", "non è una parola nuova: c'è dal 1918 e cresce dopo"),
-    # ---------------------------------------------------------------- dati/parole/indice.json, curva dal 1990
+    # ---------------------------------------------------------------- elenco delle parole (dati/parole/c), curva dal 1990
     "agea": C(OK, ("1967-10-09/camera/19671009/14", "un altro ente con la stessa sigla")),
     "anticorruzione": C(), "azzollini": C(), "bce": C(), "bertolaso": C(), "bindi": C(), "biodiversita": C(), "bipartisan": C(),
     "bressa": ("corretta", "1996-05-30/camera/19960530/26", ("1919-07-10/camera/19190710/131", "la regione francese della Bresse («le terre di Bressa»)"),

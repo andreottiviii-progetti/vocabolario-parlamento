@@ -9,7 +9,7 @@ Tutti i numeri del sito vengono da file generati dai programmi di questa cartell
 - Alla fine il programma controlla che nessun file superi 2 MB, che ogni pagina abbia il noindex e che nei file pubblici non ci siano parole vietate. Se scrive «TUTTO A POSTO» si può pubblicare.
 - Poi: `git add -A`, `git commit`, `git push` (GitHub Pages si aggiorna da solo).
 
-Ordine dei programmi: `g1_parole.py` → `g2_scansione.py` → `g4_parole.py` → `g3_sito.py` → `g3b_distanze.py` → `g7_scansione2.py` → `g8_sezioni.py` → `g9_prime_volte.py` → `g6b_tabelline.py` → `g6c_correzioni.py` → `g6_storie.py` → `g5_pagine.py` → `g11_home_veloce.py` → `g12_tracker.py`; poi `g10_rapporti.py` scrive in `_progetto/` la copertura dei risultati e il conto delle frasi scartate. I file intermedi stanno in `_genera/cache/` (fuori dal repository).
+Ordine dei programmi: `g1_parole.py` → `g2_scansione.py` → `g4_parole.py` → `g3_sito.py` → `g3c_persone_pezzi.py` → `g3b_distanze.py` → `g7_scansione2.py` → `g8_sezioni.py` → `g8b_risate_frasi.py` → `g8c_insulti_inizio.py` → `g9_prime_volte.py` → `g6b_tabelline.py` → `g6c_correzioni.py` → `g6_storie.py` → `g5_pagine.py` → `g11_home_veloce.py` → `g4b_elenco_parole.py` → `g9c_prime_pagina.py` → `g12_tracker.py`; poi `g10_rapporti.py` scrive in `_progetto/` la copertura dei risultati e il conto delle frasi scartate. I file intermedi stanno in `_genera/cache/` (fuori dal repository).
 
 Le storie con il marcatore `[DA VERIFICARE` non vengono pubblicate: `g6` le salta e le elenca in `_genera/cache/storie_rapporto.txt`. Tolto il marcatore, basta il comando «solo storie».
 
@@ -20,7 +20,7 @@ pezzo `chiave_pezzo(parola, N)` (`comune.py`: hash FNV-1a a 32 bit sui caratteri
 curve e schede, `PEZZI_PRIME` 4096 per le prime volte). La stessa funzione è `G.chiavePezzo` in `js/comune.js`: i due numeri N devono
 restare uguali nei due posti. File con nome a quattro cifre (`0027.json`); i pezzi vuoti si scrivono lo stesso, per non avere mai un 404.
 Se si cambia N, o la funzione, si rifanno g4 e g9 e si cambiano `comune.py` e `js/comune.js`. Per leggere una sola scheda da un programma:
-`leggi_scheda_pezzo()` in `comune.py`. L'elenco di tutte le parole resta in `dati/parole/indice.json` (serve a `parole.html` e alle storie).
+`leggi_scheda_pezzo()` in `comune.py`. L'elenco di tutte le parole non è più un file del sito: per i programmi lo rimette insieme `indice_parole()` in `comune.py` dai pezzi delle curve; per la pagina «Parole» ci sono `dati/parole/classifiche.json` e le 26 liste `dati/parole/lettere/<lettera>.json` (g4b).
 
 ## Da dove viene ogni dato
 
@@ -28,7 +28,7 @@ Se si cambia N, o la funzione, si rifanno g4 e g9 e si cambiano `comune.py` e `j
 |---|---|---|---|
 | Curve delle parole (volte per anno, Camera e Senato; con forma, totale, picco e anno di partenza) | `dati/parole/c/NNNN.json` (1024 pezzi per chiave), `scarica/conteggi_*.csv` | `misure/parole/unigrammi/*.parquet` | g1, g4 |
 | Denominatore delle curve (parole per anno) | `dati/base.json` (`tot`), `scarica/parole_denominatori.csv` | `misure/parole/totali/*.parquet` (stessi filtri di `script/140_andamento_parola.py`) | g1 |
-| Elenco delle 23.842 parole, anno di punta, anno di partenza | `dati/parole/indice.json`, `scarica/parole.csv` | `misure/parole/unigrammi`; regola della prima comparsa stabile di `script/91_prima_occorrenza.py` | g1 |
+| Elenco delle 23.842 parole, anno di punta, anno di partenza | `dati/parole/classifiche.json`, `dati/parole/lettere/*.json`, `scarica/parole.csv` | `misure/parole/unigrammi`; regola della prima comparsa stabile di `script/91_prima_occorrenza.py` | g1, g4b |
 | Parole con la stessa storia | `dati/parole/d/*.json` (`vi`) | curve di g1 | g1 |
 | Prima volta, frasi vere, forma con gli accenti | `dati/parole/d/*.json` (`pv`, `fr`) | `base_pulita/turni/*.parquet` | g2, g4 |
 | Chi dice una parola | `dati/parole/d/*.json` (`or`) | `base_pulita/turni`, `misure/persone/turni_*.parquet` (persona di ogni intervento) | g2, g4 |
@@ -66,7 +66,7 @@ Se si cambia N, o la funzione, si rifanno g4 e g9 e si cambiano `comune.py` e `j
 | Pagine HTML, file scaricabili | `*.html`, `scarica/*.csv`, `dati/scarica.json` | dati qui sopra | g5 |
 
 | Anni di ogni legislatura | `dati/base.json`, `dati/legislature/*.json` | anni con almeno l'1% delle parole dell'archivio in `misure/parole/totali/*.parquet` | g3 |
-| Risate (serie, chi fa ridere, frasi) | `dati/sezioni/risate.json` | `risultati/h20_serie.csv`, `h20_periodi.csv`, `h20_oratori.csv`; frasi: `misure/governo_aula/ctx_*.json` con l'oratore dai turni | g7, g8 |
+| Risate (serie, chi fa ridere, frasi) | `dati/sezioni/risate.json` (senza le frasi; le prime 30 per epoca in `frasi_vista`), `dati/sezioni/risate_frasi.json` (tutte le frasi, si apre solo con «Altre risate») | `risultati/h20_serie.csv`, `h20_periodi.csv`, `h20_oratori.csv`; frasi: `misure/governo_aula/ctx_*.json` con l'oratore dai turni | g7, g8, g8b |
 | Insulti (serie, parole, citazioni) | `dati/sezioni/insulti.json`, `dati/sezioni/insulti/*.json` | `risultati/h13_insulti_annotazioni.csv`; lista `dati/liste/insulti_ristretta_forme.txt`; citazioni dai turni | g7, g8 |
 | Il fascismo in aula | `dati/sezioni/fascismo.json` | `risultati/h18_periodi.csv`, `h18_fascismo.csv`, `h18c_picchi_termini.csv` | g8 |
 | Le lingue dell'aula | `dati/sezioni/lingue.json` | `risultati/h8_francese.csv`, `serie_parole.csv`, `h9_contributori.csv`, `h7_forme.csv`, `392_grafie_antiche.csv` (cartella delle revisioni), `regno_due_pezzi/571_*.csv`; frasi in francese dai turni | g7, g8 |
@@ -98,3 +98,12 @@ Se la frase della prima volta è illeggibile, resta la data con la nota «testo 
 `python -I _genera/controlla.py` apre le pagine con playwright, segnala errori e scorrimenti orizzontali e salva le schermate in `_schermate/` (fuori dal repository).
 
 **Velocità della home (v8).** `g11_home_veloce.py` gira per ultimo (anche con `--storie`): riscrive `dati/home.json` togliendo le voci che nessuna pagina legge (temi, mappa_linee, picchi) e aggiungendo la voce `veloce`, con le sole cifre che la home prima prendeva da file grandi (curve delle parole del confronto e delle coppie, tabella delle risate, due curve delle lingue, stato delle parole nuove, griglia «A chi somiglia» per le legislature 13-18). Le parole le legge da `js/home.js` (PREDEF, PRONTI, COPPIE), quindi se si cambiano lì basta rilanciare. Se si rifà `home.json` con `g3_sito.py`, rilanciare anche g11. Strumenti di misura: `misura_velocita.py` (tempi, richieste e KB con CPU e rete rallentate), `prova_home.py` (confronto parole, valori al mouse, CSV: prima e dopo devono coincidere), `schermate_v8.py` (home intera a 1440 e 390 px).
+
+**Pagine più leggere (v10).** Le pagine non aprono più gli elenchi di tutte le parole (721 KB), di tutte le persone (508 KB) o tutte le frasi delle risate (850 KB): ogni dato che serve a una pagina sta in un file piccolo, scelto da una chiave, o già dentro il file della pagina.
+- Storia (`storia.html`): `g6_storie.py` scrive in ogni `dati/storie/<id>.json` le parole citate che hanno una scheda (`parole_link`: parola → [chiave, forma con gli accenti o 0]) e i nomi che trovano la loro persona (`persone_link`: nome → [id, nome in anagrafe]).
+- Parole (`parole.html`): `g4b_elenco_parole.py` scrive `dati/parole/classifiche.json` (le tre classifiche da 15 righe e il numero delle parole) e `dati/parole/lettere/<lettera>.json` (le parole di ogni lettera: parola, forma, volte). L'elenco completo, per i programmi, è `indice_parole()` in `comune.py`.
+- Risate (`risate.html`): `g8b_risate_frasi.py` separa le frasi da `risate.json`; le 30 frasi dell'inizio, per ogni epoca, sono scelte con la stessa regola che usava la pagina (una ogni `passo`).
+- Insulti (`risate.html`): `g8c_insulti_inizio.py` scrive in `dati/sezioni/insulti/inizio/<decennio>.json` le prime 120 citazioni (quelle che la pagina scrive); il decennio intero si apre solo quando si usa il filtro.
+- Prime volte (`primevolte.html`): `g9c_prime_pagina.py` mette in `dati/prime/pagina.json` le schede delle 60 voci dell'elenco di `js/primevolte.js` e la loro lettura (`senso`).
+- Persona (`persona.html`): `g3c_persone_pezzi.py` scrive `dati/persone/p/NNNN.json` (512 pezzi scelti dall'id; `PEZZI_PERSONE` in `comune.py` e `G.PEZZI_PERSONE` in `js/comune.js` restano uguali). I pezzi da 400 persone che scrive g3 stanno ora in `_genera/cache/persone_pezzi/`.
+- Misura: `misura_velocita.py` misura qualsiasi pagina (`--pagina "storia.html?id=..."`) o tutte (`--tutte`), con telefono simulato (`--larghezza 390 --rallenta`). Confronto prima/dopo dei testi: `schermate_v10.py` e `confronto_v10.py`.

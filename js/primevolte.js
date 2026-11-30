@@ -13,7 +13,10 @@
     G.testata({ attivo: "Prime volte" });
     G.piede();
     const el = document.getElementById("contenuto");
-    return Promise.all(PAROLE.map((w) => G.schedaPrime(w).then((s) => (s ? { k: w, s, espr: false } : null))).concat(ESPR.map((e) => G.espressione(e).then((s) => (s ? { k: e, s, espr: true } : null)))))
+    // le schede delle 60 voci stanno tutte in un solo file (prime/pagina.json, scritto da _genera/g9c_prime_pagina.py), con
+    // soltanto i campi che la pagina mostra e la lettura delle prime comparse delle stesse voci
+    return G.carica("prime/pagina.json")
+      .then((PG) => Promise.all(PAROLE.map((w) => G.conSenso(w, PG.schede[w] || null, PG.senso).then((s) => (s ? { k: w, s, espr: false } : null))).concat(ESPR.map((e) => G.conSenso(e, PG.schede[e] || null, PG.senso).then((s) => (s ? { k: e, s, espr: true } : null))))))
       .then((tutte) => {
         const v = tutte.filter((x) => x && x.s.p && x.s.p.length && !(x.s.senso && x.s.senso.stato === "non nuova")).sort((a, b) => (a.s.p[0][0] < b.s.p[0][0] ? -1 : 1));
         const incerte = tutte.filter((x) => x && x.s.senso && x.s.senso.stato === "incerta");

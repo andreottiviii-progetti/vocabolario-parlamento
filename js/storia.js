@@ -8,24 +8,22 @@
     const el = document.getElementById("contenuto");
     const id = G.param("id");
     if (!id) { location.replace("storie.html"); return; }
-    return Promise.all([G.carica("storie/" + id + ".json"), G.carica("storie/indice.json"), G.carica("esperimenti.json"), G.indiceParole(), G.carica("persone/indice.json")])
-      .then(([St, IX, E, IP, PE]) => pagina(el, St, IX, E, IP, PE))
+    return Promise.all([G.carica("storie/" + id + ".json"), G.carica("storie/indice.json"), G.carica("esperimenti.json")])
+      .then(([St, IX, E]) => pagina(el, St, IX, E))
       .catch((e) => { console.error(e); G.nonTrovato(el, "Questa storia non c'è."); });
   });
 
-  function pagina(el, St, IX, E, IP, PE) {
+  function pagina(el, St, IX, E) {
     document.title = St.titolo + " · Il vocabolario del Parlamento";
     document.getElementById("bric").textContent = "n. " + (IX.storie.find((s) => s.id === St.id) || {}).n;
     const anni = (St.anni || []).map(Number).filter(Boolean);
     if (anni.length) G.dove([Math.min(...anni), Math.max(...anni), St.occhiello || anni.join("-")]); else document.getElementById("dove").remove();
     const regno = anni.length && Math.max(...anni) < 1946;
     const esp = (St.ipotesi || []).map((c) => E.elenco.find((e) => e.cod === c) || E.elenco.find((e) => e.cod.startsWith(c))).filter(Boolean);
-    const persona = (n) => {
-      const N = n.toUpperCase();
-      const r = PE.p.find((x) => x[1].toUpperCase() === N) || PE.p.find((x) => x[1].toUpperCase().endsWith(" " + N.split(" ").slice(-1)[0]) && x[1].toUpperCase().startsWith(N.split(" ")[0]));
-      return r ? G.lPersona(r[0], G.oratore(r[1])) : G.esc(n);
-    };
-    const parola = (w) => { const k = G.norma(w); const i = IP._mappa.get(k); return i != null ? G.lParola(k, IP.p[i][1] || w) : G.esc(w); };
+    // i collegamenti alle persone e alle parole sono già nel file della storia (scritti da g6_storie.py): la pagina non apre più gli elenchi di tutti
+    const PL = St.persone_link || {}, WL = St.parole_link || {};
+    const persona = (n) => { const r = PL[n]; return r ? G.lPersona(r[0], G.oratore(r[1])) : G.esc(n); };
+    const parola = (w) => { const r = WL[w]; return r ? G.lParola(r[0], r[1] || w) : G.esc(w); };
     const legLink = (r) => { const n = ROM.indexOf(String(r).trim()); return n > 0 ? G.lLeg((regno ? "regno-" : "repubblica-") + n, r + " legislatura") : G.esc(r); };
     const idx = IX.storie.findIndex((s) => s.id === St.id);
     const prec = IX.storie[idx - 1], succ = IX.storie[idx + 1];

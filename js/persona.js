@@ -6,12 +6,14 @@
     G.piede();
     const el = document.getElementById("contenuto");
     const id = G.param("id");
-    return G.carica("persone/indice.json").then((IX) => {
-      const i = IX.p.findIndex((r) => r[0] === id);
-      if (i < 0) return G.nonTrovato(el, "Questa persona non c'è tra gli oratori riconosciuti della Repubblica.");
+    const nonc = () => G.nonTrovato(el, "Questa persona non c'è tra gli oratori riconosciuti della Repubblica.");
+    if (!id) return nonc();
+    // la scheda sta nel suo piccolo pezzo, scelto dall'id (come le parole): la pagina non apre l'elenco di tutte le persone
+    return G.carica(G.pezzo("persone/p", id, G.PEZZI_PERSONE)).then((D) => {
+      if (!D[id]) return nonc();
       // il collegamento con primarepubblica.net è un di più: se il file non si legge, la pagina resta com'è
       const tracker = G.carica("persone/tracker.json").catch(() => null);
-      return Promise.all([G.carica("persone/" + G.pad(Math.floor(i / IX.pezzo)) + ".json"), G.carica("base.json"), tracker]).then(([D, B, T]) => pagina(el, D[id], IX.p[i], B, T && T.p[id] ? T.u + "#" + T.p[id] : null));
+      return Promise.all([G.carica("base.json"), tracker]).then(([B, T]) => pagina(el, D[id], null, B, T && T.p[id] ? T.u + "#" + T.p[id] : null));
     });
   });
 

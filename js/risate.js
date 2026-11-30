@@ -50,18 +50,27 @@
         limite: e20b ? "Il conto completo, con la misura di quanto le risate si concentrano su pochi oratori: " + G.esc(e20b.numero) : "", csv: () => [["oratore", "osservate_su_attese"]].concat(R.efficaci.map((o) => [o.nome, o.rapporto])), nomeCSV: "piu_efficaci" });
       a3.html(G.barre(R.efficaci.slice(0, 15).map((o, i) => [lp(o) + ` <span class="grigio">${o.da}-${o.a}</span>`, o.rapporto, i === 0]), { fmt: (v) => G.num(v, 1) + " volte" }));
       // frasi
+      // all'inizio e a ogni cambio di epoca la pagina mostra 30 frasi: sono già in risate.json (frasi_vista, scelte da
+      // _genera/g8b_risate_frasi.py con la stessa regola). L'elenco completo (sezioni/risate_frasi.json, 850 KB) si apre solo con «Altre risate».
       let ep = "", quante = 30;
       const ER = [["", "tutte"], ["Regno", "Regno"], ["Fascismo", "Fascismo"], ["Repubblica", "Repubblica"]];
       const epoca = (d) => (+d.slice(0, 4) < 1923 ? "Regno" : +d.slice(0, 4) < 1944 ? "Fascismo" : "Repubblica");
       const fr = () => {
         document.getElementById("f-ris").innerHTML = ER.map(([v, t]) => `<button type="button" data-v="${v}" class="${v === ep ? "attivo" : ""}">${t}</button>`).join("");
         document.querySelectorAll("#f-ris button").forEach((b) => b.addEventListener("click", () => { ep = b.dataset.v; quante = 30; fr(); }));
-        const v = R.frasi.filter((x) => !ep || epoca(x[0]) === ep);
-        const passo = Math.max(1, Math.floor(v.length / quante));
-        const sel = v.filter((x, i) => i % passo === 0).slice(0, quante);
+        if (quante <= 30) { mostraFrasi(R.frasi_vista[ep], R.n_frasi[ep]); return; }
+        const e0 = ep, q0 = quante;
+        G.carica("sezioni/risate_frasi.json").then((FR) => {
+          if (e0 !== ep || q0 !== quante) return; // nel frattempo si è premuto altro
+          const v = FR.filter((x) => !ep || epoca(x[0]) === ep);
+          const passo = Math.max(1, Math.floor(v.length / quante));
+          mostraFrasi(v.filter((x, i) => i % passo === 0).slice(0, quante), v.length);
+        });
+      };
+      const mostraFrasi = (sel, tutte) => {
         document.getElementById("frasi-ris").innerHTML = sel.map((x) => `<li><span class="quando"><b>${G.data(x[0])}</b>, ${G.ramo(x[1])}, ${x[2] ? (x[3] ? G.lPersona(x[3], G.oratore(x[2])) : G.esc(G.oratore(x[2]))) : "oratore non riconosciuto"}${x[4] ? " (" + G.esc(x[4]) + ")" : ""}</span><q>${G.esc(x[5])}</q> <span class="grigio">(Ilarità)</span></li>`).join("");
-        document.getElementById("n-ris").textContent = G.num(v.length) + " frasi";
-        document.getElementById("altre-ris").style.display = quante >= v.length ? "none" : "";
+        document.getElementById("n-ris").textContent = G.num(tutte) + " frasi";
+        document.getElementById("altre-ris").style.display = quante >= tutte ? "none" : "";
       };
       document.getElementById("altre-ris").addEventListener("click", () => { quante += 60; fr(); });
       fr();
@@ -93,10 +102,12 @@
       const mostra = () => {
         document.getElementById("f-dec").innerHTML = dec.map((x) => `<button type="button" data-v="${x}" class="${x === d ? "attivo" : ""}">${x === 1840 ? "1848" : x}<small class="grigio"> ${G.num(I.decenni[x])}</small></button>`).join("");
         document.querySelectorAll("#f-dec button").forEach((b) => b.addEventListener("click", () => { d = +b.dataset.v; mostra(); }));
-        G.carica("sezioni/insulti/" + d + ".json").then((V) => {
+        // senza filtro si scrivono le prime 120 citazioni del decennio, già in un file piccolo (inizio/); il decennio intero si apre solo se si filtra
+        G.carica(filtro ? "sezioni/insulti/" + d + ".json" : "sezioni/insulti/inizio/" + d + ".json").then((V) => {
           const t = filtro.toLowerCase();
           const v = V.filter((x) => !t || (x[2] + " " + x[3] + " " + x[6]).toLowerCase().includes(t));
-          document.getElementById("frasi-ins").innerHTML = v.slice(0, 120).map((x) => `<li><span class="quando"><b>${G.esc(x[2])}</b> · ${G.data(x[0])}, ${G.ramo(x[1])}, ${x[3] ? (x[4] ? G.lPersona(x[4], G.oratore(x[3])) : G.esc(G.oratore(x[3]))) : "oratore non riconosciuto"}${x[5] ? " (" + G.esc(x[5]) + ")" : ""}</span><q>${G.frase(x[6], [x[2]])}</q></li>`).join("") + (v.length > 120 ? `<li class="grigio">e altre ${G.num(v.length - 120)}: usa il filtro per trovarle.</li>` : "");
+          const tot = filtro ? v.length : I.decenni[d];
+          document.getElementById("frasi-ins").innerHTML = v.slice(0, 120).map((x) => `<li><span class="quando"><b>${G.esc(x[2])}</b> · ${G.data(x[0])}, ${G.ramo(x[1])}, ${x[3] ? (x[4] ? G.lPersona(x[4], G.oratore(x[3])) : G.esc(G.oratore(x[3]))) : "oratore non riconosciuto"}${x[5] ? " (" + G.esc(x[5]) + ")" : ""}</span><q>${G.frase(x[6], [x[2]])}</q></li>`).join("") + (tot > 120 ? `<li class="grigio">e altre ${G.num(tot - 120)}: usa il filtro per trovarle.</li>` : "");
         });
       };
       document.getElementById("cerca-ins").addEventListener("input", (e) => { filtro = e.target.value; mostra(); });

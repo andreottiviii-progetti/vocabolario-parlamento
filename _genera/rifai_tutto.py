@@ -52,6 +52,8 @@ def controlli():
     for radice, cartelle, files in os.walk(SITO):
         cartelle[:] = [c for c in cartelle if c not in esclusi]
         for f in files:
+            if f == "percorsi_locali.json":  # file solo locale, escluso da git (.gitignore): non va nel sito
+                continue
             p = os.path.join(radice, f)
             n = os.path.getsize(p)
             totale += n
@@ -84,6 +86,8 @@ def main():
         lancia("g6_storie.py")
         lancia("g5_pagine.py")
         lancia("g11_home_veloce.py")
+        lancia("g4b_elenco_parole.py")
+        lancia("g9c_prime_pagina.py")
         lancia("g12_tracker.py")
     else:
         lancia("g1_parole.py")
@@ -93,15 +97,20 @@ def main():
         lancia("g2_scansione.py")
         lancia("g4_parole.py")
         lancia("g3_sito.py")
+        lancia("g3c_persone_pezzi.py")
         lancia("g3b_distanze.py")
         lancia("g7_scansione2.py")
         lancia("g8_sezioni.py")
+        lancia("g8b_risate_frasi.py")
+        lancia("g8c_insulti_inizio.py")
         lancia("g9_prime_volte.py")
         lancia("g6b_tabelline.py")
         lancia("g6c_correzioni.py")
         lancia("g6_storie.py")
         lancia("g5_pagine.py")
         lancia("g11_home_veloce.py")
+        lancia("g4b_elenco_parole.py")
+        lancia("g9c_prime_pagina.py")
         lancia("g12_tracker.py")
     ok = controlli()
     print("TUTTO A POSTO" if ok else "CI SONO PROBLEMI: guarda sopra", flush=True)

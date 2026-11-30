@@ -10,6 +10,10 @@ FONTE E METODO
     titolo e sottotitolo, e il motivo e' scritto in _genera/cache/storie_rapporto.txt (fuori dal sito).
   - Testi fissi: se c'e' _progetto/TESTI_PAGINE.md, la sezione del metodo e' convertita in _genera/cache/testi_pagine.json
     (la usa g5).
+        - Collegamenti: per ogni storia si scrivono anche le parole citate che hanno una scheda («parole_link»: parola ->
+          [chiave, forma con gli accenti o 0]) e i nomi di persona che trovano la loro persona tra gli oratori («persone_link»:
+          nome -> [id, nome in anagrafe]), cosi' la pagina della storia non apre piu' gli elenchi di tutte le parole e di tutte
+          le persone (721 KB e 508 KB). Le regole sono quelle che la pagina applicava da sola (storia.js).
 USCITA  dati/storie/indice.json, dati/storie/<id>.json
 USO     python -I _genera/g6_storie.py     (poi g5 se sono cambiati i testi fissi)
 """
@@ -274,6 +278,37 @@ TITOLI_CAPITOLI = {1: "Due lingue in aula", 2: "L'Italia unita accorcia le frasi
 ANNI_CAPITOLI = {3: [1915, 1943]}  # anni del titolo deciso il 22/11
 
 
+def chiave_parola(w):
+    """Come G.norma in js/comune.js: minuscolo, senza accenti, solo a-z."""
+    import unicodedata
+    s = unicodedata.normalize("NFD", w.lower())
+    return re.sub(r"[^a-z]", "", "".join(c for c in s if unicodedata.category(c) != "Mn"))
+
+
+def parole_con_scheda(parole):
+    """Le parole citate da una storia che hanno una scheda nel sito: {parola scritta: [chiave, forma con gli accenti o 0]}."""
+    out = {}
+    for w in parole:
+        k = chiave_parola(w)
+        c = leggi_scheda_pezzo("parole/c", k, PEZZI_PAROLE) if k else None
+        if c:
+            out[w] = [k, c[0]]
+    return out
+
+
+def persone_trovate(nomi, righe):
+    """I nomi di persona di una storia che trovano la loro persona nell'indice: {nome: [id, nome in anagrafe]}.
+    Prima la riga con lo stesso nome (maiuscole a parte), poi quella con lo stesso cognome e lo stesso primo nome."""
+    out = {}
+    for n in nomi:
+        N = n.upper()
+        pezzi = N.split(" ")
+        r = next((x for x in righe if x[1].upper() == N), None) or next((x for x in righe if x[1].upper().endswith(" " + pezzi[-1]) and x[1].upper().startswith(pezzi[0])), None)
+        if r:
+            out[n] = [r[0], r[1]]
+    return out
+
+
 def porte_html(t):
     """«Storia `id`; H25: smentita; Scheda di «patria»» -> collegamenti."""
     if not t:
@@ -301,6 +336,8 @@ def main():
     rapporto = []
     escluse = []
     indice = []
+    with open(os.path.join(DATI, "persone", "indice.json"), encoding="utf-8") as f:
+        righe_persone = json.load(f)["p"]
     n_graf = n_ok = 0
     for p in files:
         sid = os.path.basename(p)[:-3]
@@ -359,6 +396,7 @@ def main():
                   "ipotesi": d.get("ipotesi") or [], "verdetto": d.get("verdetto", ""), "forza": d.get("forza"), "interesse": d.get("interesse"),
                   "parole": d.get("parole") or [], "partiti": d.get("partiti") or [], "legislature": d.get("legislature") or [],
                   "anni": d.get("anni") or [], "persone": d.get("persone") or [], "temi": d.get("temi") or [],
+                  "parole_link": parole_con_scheda(d.get("parole") or []), "persone_link": persone_trovate(d.get("persone") or [], righe_persone),
                   "testo": md_blocchi(s.get("testo", "")), "grafici": gr, "verdetto_testo": md_blocchi(s.get("verdetto e limiti", "")),
                   "storie_collegate": re.findall(r"\b([a-z0-9]+(?:-[a-z0-9]+)+)\b", coll.get("storie ed esperimenti", ""))}
         scrivi_json("storie/%s.json" % sid, storia)

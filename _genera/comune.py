@@ -68,6 +68,7 @@ def scrivi_json(percorso_rel, oggetto):
 # cosi' la pagina di una parola scarica solo il suo pezzo, senza aprire l'indice di tutte le parole.
 PEZZI_PAROLE = 1024  # dati/parole/c e dati/parole/d (curve e schede delle 23.842 parole): circa 23 parole per pezzo
 PEZZI_PRIME = 4096   # dati/prime/d (schede delle prime volte, 222.726 parole): circa 54 parole per pezzo
+PEZZI_PERSONE = 512  # dati/persone/p (schede delle 7.609 persone, scelte dall'id della persona): circa 15 persone per pezzo
 
 
 def chiave_pezzo(w, n):
@@ -104,6 +105,18 @@ def leggi_scheda_pezzo(cartella_rel, w, n):
         return None
     with open(p, encoding="utf-8") as f:
         return json.load(f).get(w)
+
+
+def indice_parole():
+    """L'elenco di tutte le parole in ordine alfabetico, riga per riga [parola, forma (0 se uguale), totale, anno di punta,
+    anno di partenza], rimesso insieme dai pezzi delle curve (dati/parole/c). Prima stava in dati/parole/indice.json, che il
+    sito non apre piu': pagine e programmi leggono le stesse cose da qui o dai pezzi."""
+    voci = {}
+    cartella = os.path.join(DATI, "parole", "c")
+    for nome in sorted(os.listdir(cartella)):
+        with open(os.path.join(cartella, nome), encoding="utf-8") as f:
+            voci.update(json.load(f))
+    return [[w, v[0], v[1], v[2], v[3]] for w, v in sorted(voci.items())]
 
 
 def fine():

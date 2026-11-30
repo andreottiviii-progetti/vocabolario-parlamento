@@ -234,7 +234,7 @@ def scarica():
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(CACHE, "parole_base.pkl"), "rb") as f:
         B = pickle.load(f)
-    ix = json.load(open(os.path.join(DATI, "parole", "indice.json"), encoding="utf-8"))["p"]
+    ix = indice_parole()
     forma = {r[0]: (r[1] or r[0]) for r in ix}
     elenco = []
 
@@ -350,7 +350,7 @@ def risate_migliori():
             tenute.append({c: v.get(c, "") for c in ("epoca", "data", "ramo", "oratore", "pid", "partito", "frase", "contesto")})
         out[k] = tenute
     out["nomi"] = R.get("nomi", {})
-    out["lette"] = len(json.load(open(os.path.join(DATI, "sezioni", "risate.json"), encoding="utf-8"))["frasi"])
+    out["lette"] = json.load(open(os.path.join(DATI, "sezioni", "risate.json"), encoding="utf-8"))["n_frasi"][""]
     scrivi_json("sezioni/risate_migliori.json", out)
     return len(out["risate"]), len(out["insulti"])
 
@@ -555,6 +555,8 @@ def main():
                 tot[1], tot[2], tot[3], parole_n.get(tot[4], tot[4]), "a" if tot[4] == 1 else "e", "a" if tot[4] == 1 else "e",
                 "un" if tot[5] == 1 else parole_n.get(tot[5], tot[5]), "o" if tot[5] == 1 else "i", "o" if tot[5] == 1 else "i",
                 "un" if tot[6] == 1 else parole_n.get(tot[6], tot[6]), "o" if tot[6] == 1 else "i", "o" if tot[6] == 1 else "i")
+            if tot[6] == 0:  # nessun esperimento in coda: la frase finisce con i lavori descrittivi
+                nuovo = re.sub(r", (?:0|un|\w+) esperiment\w+ non ancora misurat\w+\.$", ".", nuovo).replace(" solo descrittivi.", " solo descrittivi; nessun esperimento resta da misurare.").replace(" solo descrittivo.", " solo descrittivo; nessun esperimento resta da misurare.")
             T["metodo"] = re.sub(r"I conti: \d+ reggono[^<]*", nuovo, T["metodo"])
             T["metodo"] = re.sub(r"Le ipotesi sono \d+, gli esperimenti \d+", "Le ipotesi sono %d, gli esperimenti %d" % (E["n_ipotesi"], tot[7]), T["metodo"])
             corpo_m = T["metodo"].replace("<h2>Il calendario delle trascrizioni</h2>", '<h2>Il calendario delle trascrizioni</h2><div id="g-calendario"></div>', 1)

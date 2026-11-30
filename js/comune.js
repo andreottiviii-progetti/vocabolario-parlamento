@@ -55,18 +55,13 @@
      quel file. Così la pagina di una parola scarica solo i suoi pezzi, senza aprire l'indice di tutte le parole (721 KB). */
   G.PEZZI_PAROLE = 1024; // parole/c (curve) e parole/d (schede)
   G.PEZZI_PRIME = 4096; // prime/d (schede delle prime volte)
+  G.PEZZI_PERSONE = 512; // persone/p (schede delle persone, scelte dall'id: persona.html non apre l'elenco di tutte)
   G.chiavePezzo = function (w, n) {
     let h = 2166136261;
     for (let i = 0; i < w.length; i++) { h ^= w.charCodeAt(i) & 255; h = Math.imul(h, 16777619); }
     return (h >>> 0) % n;
   };
   G.pezzo = (cartella, w, n) => cartella + "/" + String(G.chiavePezzo(w, n)).padStart(4, "0") + ".json";
-  G.indiceParole = function () {
-    return G.carica("parole/indice.json").then((ix) => {
-      if (!ix._mappa) { ix._mappa = new Map(); ix.p.forEach((r, i) => ix._mappa.set(r[0], i)); }
-      return ix;
-    });
-  };
   G.pad = (n) => String(n).padStart(3, "0");
   /* normalizza come il progetto: minuscolo, senza accenti, solo a-z */
   G.norma = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z]/g, "");
@@ -603,9 +598,10 @@
   /* prima volta nel senso di oggi (lettura delle prime comparse, _genera/prime_senso.json): per le parole nuove la regola
      automatica a volte trova un altro significato o un errore di lettura. La scheda si corregge qui, per tutto il sito:
      s.p diventa la prima comparsa nel senso di oggi; s.senso tiene stato, data vecchia, senso antico e motivo. */
-  G.conSenso = function (w, s) {
+  G.conSenso = function (w, s, tutti) {
     if (!s) return Promise.resolve(s);
-    return G.carica("prime/senso.json").catch(() => ({})).then((S) => {
+    // `tutti`: le letture già in mano alla pagina (primevolte.js le ha in prime/pagina.json); altrimenti si apre prime/senso.json
+    return (tutti ? Promise.resolve(tutti) : G.carica("prime/senso.json").catch(() => ({}))).then((S) => {
       const x = S[w];
       if (!x || s.senso) return s;
       s.senso = x;
@@ -651,7 +647,7 @@
       <div class="ingresso"><p class="testa"><a class="lemma" href="fascismo.html">Il fascismo in aula</a> <span class="anni">[1922-1943]</span></p><p><b>${G.num(d0.dissenso_100, 0)} → ${G.num(d1.dissenso_100, 0)}</b> Il dissenso annotato alla Camera ogni cento interventi. Le parole del regime, il Voi al posto del Lei, le cinque legislature.</p></div>
       <div class="ingresso"><p class="testa"><a class="lemma" href="lingue.html">Le lingue dell'aula</a> <span class="anni">[1848-2022]</span></p><p><b>${G.num(fc[am], 1)}%</b> Nel ${am} la quota delle parole in francese alla Camera. Poi l'inglese, il latino, le forme antiche che spariscono.</p></div>
       <div class="ingresso"><p class="testa"><a class="lemma" href="esteri.html">Amici e nemici dell'Italia</a> <span class="anni">[1848-2022]</span></p><p><b>${X.paesi.length} paesi</b> Il tono dell'aula verso ognuno, anno per anno, accanto alle alleanze e alle guerre vere.</p></div>
-      <div class="ingresso"><p class="testa"><a class="lemma" href="risate.html">Risate e insulti</a> <span class="anni">[1848-2022]</span></p><p><b>${G.num(P[0][1], 0)} → ${G.num(P[P.length - 1][1], 1)}</b> Le risate annotate ogni mille interventi; chi fa ridere, ${G.num(R.frasi.length)} frasi da ridere e gli insulti detti in aula.</p></div>
+      <div class="ingresso"><p class="testa"><a class="lemma" href="risate.html">Risate e insulti</a> <span class="anni">[1848-2022]</span></p><p><b>${G.num(P[0][1], 0)} → ${G.num(P[P.length - 1][1], 1)}</b> Le risate annotate ogni mille interventi; chi fa ridere, ${G.num(R.n_frasi[""])} frasi da ridere e gli insulti detti in aula.</p></div>
     </div>`;
   };
 

@@ -1,4 +1,4 @@
-r"""g4 - Dati delle parole per il sito (indice, curve, schede) e riassunti della scansione per persone e partiti.
+r"""g4 - Dati delle parole per il sito (curve, schede) e riassunti della scansione per persone e partiti.
 
 FONTE E METODO
   - _genera/cache/parole_base.pkl (g1: conteggi per parola, anno e ramo; anno di partenza; anno di punta; parole vicine).
@@ -18,8 +18,7 @@ FONTE E METODO
     curva contiene tutto cio' che prima si leggeva dall'indice: [forma (0 se uguale), totale, anno di punta, anno di
     partenza, conti]. La scheda di dettaglio porta anche le due parole vicine in ordine alfabetico («av») e le forme con
     gli accenti delle parole con la stessa storia («vf»): il sito non apre piu' l'indice per questi due usi.
-USCITA  dati/parole/indice.json (elenco di tutte le parole: serve solo a parole.html e alle storie),
-        dati/parole/c/NNNN.json (curve), dati/parole/d/NNNN.json (schede), 1024 file ciascuna cartella;
+USCITA  dati/parole/c/NNNN.json (curve), dati/parole/d/NNNN.json (schede), 1024 file ciascuna cartella;
         _genera/cache/aggregati.pkl
 USO     python -I _genera/g4_parole.py
 """
@@ -245,7 +244,7 @@ def main():
             d["vf"] = vf
     n, mx_c, _ = scrivi_pezzi("parole/c", sch_c, PEZZI_PAROLE)
     n_d, mx_d, _ = scrivi_pezzi("parole/d", sch_d, PEZZI_PAROLE)
-    n += n_d + scrivi_json("parole/indice.json", {"p": indice})
+    n += n_d  # l'elenco di tutte le parole non si scrive piu': lo rimette insieme indice_parole() di comune.py dai pezzi delle curve
     print("parole:", len(indice), "byte:", n, "pezzi per cartella:", PEZZI_PAROLE, "pezzo piu' grande c/d:", mx_c, mx_d, flush=True)
     agg["par_tok"] = dict(par_tok)
     # per i temi della pagina partito (g8): conteggi di ogni parola per i partiti grandi e per tutta l'aula repubblicana

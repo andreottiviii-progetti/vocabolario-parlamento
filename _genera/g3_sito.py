@@ -53,7 +53,7 @@ def main():
     parole = B["parole"]
     tidx = {w: i for i, w in enumerate(parole)}
     M, tot = B["M"], B["tot"]
-    indice = json.load(open(os.path.join(DATI, "parole", "indice.json"), encoding="utf-8"))["p"]
+    indice = indice_parole()
     forma = {r[0]: (r[1] or r[0]) for r in indice}
     nomi = AG["nomi"]
 
@@ -339,8 +339,11 @@ def main():
     pezzi = defaultdict(dict)
     for i, r in enumerate(righe_ix):
         pezzi[i // PEZZO_P][r[0]] = schede[r[0]]
+    # i pezzi da 400 persone sono solo un passaggio: la pagina di una persona apre il suo pezzo per chiave (g3c_persone_pezzi.py)
+    os.makedirs(os.path.join(CACHE, "persone_pezzi"), exist_ok=True)
     for k, v in pezzi.items():
-        scrivi_json("persone/%03d.json" % k, v)
+        with open(os.path.join(CACHE, "persone_pezzi", "%03d.json" % k), "w", encoding="utf-8") as f_:
+            json.dump(v, f_, ensure_ascii=False, separators=(",", ":"))
     scrivi_json("persone/indice.json", {"pezzo": PEZZO_P, "p": righe_ix})
     print("persone:", len(righe_ix), flush=True)
     pid_itaparl = {}
