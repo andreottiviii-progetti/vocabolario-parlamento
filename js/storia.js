@@ -24,7 +24,7 @@
     const PL = St.persone_link || {}, WL = St.parole_link || {};
     const persona = (n) => { const r = PL[n]; return r ? G.lPersona(r[0], G.oratore(r[1])) : G.esc(n); };
     const parola = (w) => { const r = WL[w]; return r ? G.lParola(r[0], r[1] || w) : G.esc(w); };
-    const legLink = (r) => { const n = ROM.indexOf(String(r).trim()); return n > 0 ? G.lLeg((regno ? "regno-" : "repubblica-") + n, r + " legislatura") : G.esc(r); };
+    const legLink = (r) => { const n = ROM.indexOf(String(r).trim()); return n > 0 ? G.lLeg((regno || n > 18 ? "regno-" : "repubblica-") + n, r + " legislatura") : G.esc(r); };
     const idx = IX.storie.findIndex((s) => s.id === St.id);
     const prec = IX.storie[idx - 1], succ = IX.storie[idx + 1];
     const coll = (St.storie_collegate || []).map((sid) => IX.storie.find((s) => s.id === sid)).filter(Boolean);
@@ -59,7 +59,7 @@
       if (g.dati.forma === "tabella") {
         const T = g.dati;
         const ar = G.figura(d, { titolo: g.titolo, sotto: g.sotto, limite: [g.limite, T.nota].filter(Boolean).join(" "), csv: () => [T.colonne].concat(T.righe), nomeCSV: St.id + "_" + (i + 1) });
-        ar.html(`<table class="fitta tabellina"><thead><tr>${T.colonne.map((c, j) => `<th${j ? ' class="n"' : ""}>${G.esc(c)}</th>`).join("")}</tr></thead><tbody>${T.righe.map((r) => `<tr>${r.map((v, j) => `<td${j && typeof v === "number" ? ' class="n"' : ""}>${typeof v === "number" ? fmt(v) : G.esc(v == null ? "" : v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+        ar.html(`<div class="tab-scorre"><table class="fitta tabellina"><thead><tr>${T.colonne.map((c, j) => `<th${j ? ' class="n"' : ""}>${G.esc(c)}</th>`).join("")}</tr></thead><tbody>${T.righe.map((r) => `<tr>${r.map((v, j) => `<td${j && typeof v === "number" ? ' class="n"' : ""}>${typeof v === "number" ? fmt(v) : G.esc(v == null ? "" : v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
         return;
       }
       const area = G.figura(d, { titolo: g.titolo, sotto: g.sotto, limite: g.limite, csv: () => csv(g.dati), nomeCSV: St.id + "_" + (i + 1) });

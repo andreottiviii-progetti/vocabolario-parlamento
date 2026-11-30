@@ -132,7 +132,9 @@
   G.lParola = (w, testo) => `<a class="lk" href="parola.html?p=${encodeURIComponent(w)}">${G.esc(testo || w)}</a>`;
   G.lAnno = (a) => `<a class="lk" href="anno.html?a=${a}">${a}</a>`;
   G.lLeg = (id, testo) => `<a class="lk" href="legislatura.html?id=${id}">${G.esc(testo)}</a>`;
-  G.lPartito = (id, testo) => `<a class="lk" href="partito.html?id=${encodeURIComponent(id)}">${G.esc(testo || id)}</a>`;
+  /* i nomi con cui le storie chiamano i partiti non sempre sono gli id delle pagine: qui si portano all'id giusto; «Misto» non ha pagina */
+  const ALIAS_PARTITO = { PD: "PDS/DS/PD", PDS: "PDS/DS/PD", DS: "PDS/DS/PD", "PCI-PDS-PD": "PDS/DS/PD", "PDS-DS-PD": "PDS/DS/PD", FI: "FI/PdL", "Forza Italia": "FI/PdL", "Lega Nord": "Lega", "Rifondazione comunista": "PRC", SI: "SEL/LeU/SI" };
+  G.lPartito = (id, testo) => id === "Misto" ? G.esc(testo || id) : `<a class="lk" href="partito.html?id=${encodeURIComponent(ALIAS_PARTITO[id] || id)}">${G.esc(testo || id)}</a>`;
   G.lPersona = (id, testo) => `<a class="lk" href="persona.html?id=${encodeURIComponent(id)}">${G.esc(testo)}</a>`;
   G.lEsp = (cod) => `<a class="lk cod" href="esperimento.html?cod=${encodeURIComponent(cod)}">${G.esc(cod)}</a>`;
   G.classeEsito = (e) => (e === "regge" ? "regge" : e === "in parte" ? "parte" : e === "smentita" ? "smentita" : "altro");
@@ -691,7 +693,7 @@
         // la sigla resta nell'inchiostro; il quadretto accanto porta il colore della famiglia
         const c = G.FAMIGLIA[v.fam] || G.FAMIGLIA.altri;
         celle.push([r0, G.romano(L), v.p.replace("Unita'", "Unità"), v.leg, v.fam, v.s]);
-        return `<td data-tip="vicinanza ${G.num(v.s, 2)}\n${G.esc(id.replace("Unita'", "Unità"))} nella ${G.romano(L)} legislatura parla come ${G.esc(v.p.replace("Unita'", "Unità"))} della ${v.leg}"><b>${G.quadro(c)}${G.esc(G.NOME_BREVE(v.p))}</b><span>${v.leg} · ${G.num(v.s, 2)}</span></td>`;
+        return `<td data-tip="vicinanza ${G.num(v.s, 2)}\n${G.esc(id.replace("Unita'", "Unità"))} nella ${G.romano(L)} legislatura parla come ${G.esc(v.p.replace("Unita'", "Unità"))} della ${v.leg}"><b>${G.quadro(c)}${G.esc(G.NOME_BREVE(v.p))}</b> <span>${v.leg} · ${G.num(v.s, 2)}</span></td>`;
       };
       el.innerHTML = `<div class="griglia-scorre"><table class="griglia-somiglia"><caption class="nascosto">A chi somiglia la lingua di ogni partito, legislatura per legislatura</caption><thead><tr><th scope="col">partito</th>${legs.map((L) => `<th scope="col">${G.romano(L)}<span>${D.anni[L] ? D.anni[L][0] + "-" + String(D.anni[L][1]).slice(2) : ""}</span></th>`).join("")}</tr></thead><tbody>` +
         righe.map((r) => { r0 = r[0]; return `<tr${o.evid && r[1].some((x) => o.evid.indexOf(x) >= 0) ? ' class="evid"' : ""}><th scope="row">${r[1].length === 1 && D.slug[r[1][0]] ? `<a href="partito.html?id=${encodeURIComponent(r[1][0])}">${G.esc(r[0])}</a>` : G.esc(r[0])}</th>${legs.map((L) => cella(r[1], L)).join("")}</tr>`; }).join("") + `</tbody></table></div>`;
@@ -799,10 +801,21 @@
     const L = 0.2126 * l(c.r) + 0.7152 * l(c.g) + 0.0722 * l(c.b);
     return 1.05 / (L + 0.05) >= 4.5 ? "#fff" : "#16181D";
   };
+  /* ordine dei titoli (accessibilità): se un titolo salta un livello rispetto al precedente (un h3 subito dopo l'h1), per chi usa
+     un lettore di schermo diventa il livello successivo; l'aspetto non cambia, perché cambia solo l'attributo aria-level */
+  G.livelliTitoli = function () {
+    let prec = 0;
+    document.querySelectorAll("h1,h2,h3,h4,h5,h6").forEach((h) => {
+      let l = +h.tagName[1];
+      if (prec && l > prec + 1) { l = prec + 1; h.setAttribute("aria-level", String(l)); }
+      else if (h.hasAttribute("aria-level")) h.removeAttribute("aria-level");
+      prec = l;
+    });
+  };
   /* un grafico con collegamenti dentro non è un'immagine: il ruolo diventa «group» (accessibilità) */
   if (typeof MutationObserver !== "undefined") {
     let attesa = null;
-    const ruoli = () => { attesa = null; document.querySelectorAll('svg[role="img"]').forEach((s) => { if (s.querySelector("a")) s.setAttribute("role", "group"); }); G.numeraTavole(); };
+    const ruoli = () => { attesa = null; document.querySelectorAll('svg[role="img"]').forEach((s) => { if (s.querySelector("a")) s.setAttribute("role", "group"); }); G.numeraTavole(); G.livelliTitoli(); };
     new MutationObserver(() => { if (!attesa) attesa = setTimeout(ruoli, 200); }).observe(document.documentElement, { childList: true, subtree: true });
   }
 

@@ -183,6 +183,7 @@ table.fitta td a{text-decoration:underline;text-decoration-thickness:1px;text-un
 .smentite b{font-weight:800}
 .parole-nuvola{font-size:15px;line-height:1.7}
 .parole-nuvola a{margin-right:14px;white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.parole-nuvola.nuvola-lunga a{display:inline-block;max-width:100%;white-space:normal}
 .parole-nuvola small{color:var(--grigio);font-size:12px;margin-left:3px}
 .colonne-elenco{columns:4 220px;column-gap:var(--gap);column-rule:1px solid var(--riga);font-size:14.5px}
 .colonne-elenco a{display:block;padding:2px 0;break-inside:avoid}

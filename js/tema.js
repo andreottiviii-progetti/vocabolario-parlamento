@@ -23,7 +23,7 @@
         <section class="griglia"><div class="c8" id="g-tema"></div>
         <aside class="c4 fil"><h3 class="titolo-piccolo">Per periodo</h3><ul class="fatti">${per.map((p) => `<li><b>${G.pct(media(p[1], p[2]) || 0)}</b> delle parole<span class="et">${p[0]}, media degli anni, Camera</span></li>`).join("")}</ul>
           <h3 class="titolo-piccolo" style="margin-top:18px">Le parole più forti del tema</h3><p class="parole-nuvola">${t.parole.map((p) => G.lParola(p[0], p[1])).join(" ")}</p></aside></section>
-        <section class="sezione"><div class="testa"><h2>Gli altri temi ${t.proc ? "di procedura" : "di contenuto"}</h2><span class="a-destra"><a href="temi.html">Tutti i temi</a></span></div><p class="parole-nuvola">${altri.map((x) => `<a href="tema.html?id=${x.id}">${G.esc(x.nome)}</a>`).join(" ")}</p></section>`;
+        <section class="sezione"><div class="testa"><h2>Gli altri temi ${t.proc ? "di procedura" : "di contenuto"}</h2><span class="a-destra"><a href="temi.html">Tutti i temi</a></span></div><p class="parole-nuvola nuvola-lunga">${altri.map((x) => `<a href="tema.html?id=${x.id}">${G.esc(x.nome)}</a>`).join(" ")}</p></section>`;
       const area = G.figura("#g-tema", {
         titolo: `«${G.esc(t.nome)}» tocca il massimo nel ${picco}: ${G.pct(t.q[k])} delle parole della Camera`,
         sotto: "Quota delle parole dell'aula dedicata al tema, media mobile di tre anni: nero la Camera" + (t.qs ? ", grigio il Senato" : "") + ".",

@@ -577,3 +577,10 @@ a.parola-col,a.parola-col:hover{text-decoration:underline;text-decoration-thickn
 @media (max-width:860px){.griglia-dettaglio .due-liste{grid-template-columns:1fr;gap:10px}}
 @media (max-width:560px){.griglia-dettaglio ol.lontani li{grid-template-columns:18px minmax(0,1fr) 40px}}
 .griglia-dettaglio .nobr{white-space:nowrap}
+
+/* v11 - controlli prima dell'uscita */
+/* Finché la pagina dice «Carico i dati…» il piede resta nascosto: così non salta in basso quando arriva il contenuto (spostamento di layout).
+   Senza JavaScript il piede resta visibile. */
+@media (scripting:enabled){body:has(#contenuto > .carica) #piede{display:none}}
+/* Il cursore da tastiera si vede anche nei campi di ricerca, che hanno il contorno tolto */
+.menu input:focus-visible,.riga-parole input:focus-visible,.cerca-grande input:focus-visible,.cerca input:focus-visible{outline:2px solid var(--rosso);outline-offset:2px}

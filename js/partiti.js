@@ -82,7 +82,7 @@
             const L = legs[j];
             if (td.classList.contains("vuota") || L == null) return;
             td.classList.add("apribile"); td.tabIndex = 0; td.setAttribute("role", "button");
-            td.setAttribute("aria-label", `${rg[0]}, ${G.romano(L)} legislatura: i partiti più simili e più lontani`);
+            td.setAttribute("aria-label", `${Array.from(td.children).map((c) => c.textContent.trim()).join(" ")}. ${rg[0]}, ${G.romano(L)} legislatura: i partiti più simili e più lontani`);
             td.addEventListener("click", (e) => { if (e.target.closest("a")) return; apri(td, rg[1], L); });
             td.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); apri(td, rg[1], L); } });
           });
