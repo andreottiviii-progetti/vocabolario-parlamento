@@ -584,3 +584,11 @@ a.parola-col,a.parola-col:hover{text-decoration:underline;text-decoration-thickn
 @media (scripting:enabled){body:has(#contenuto > .carica) #piede{display:none}}
 /* Il cursore da tastiera si vede anche nei campi di ricerca, che hanno il contorno tolto */
 .menu input:focus-visible,.riga-parole input:focus-visible,.cerca-grande input:focus-visible,.cerca input:focus-visible{outline:2px solid var(--rosso);outline-offset:2px}
+/* v12 - lettere A-Z più facili da toccare (almeno 24 px) e link dei titoli sottolineati nelle prime volte */
+.unghie{width:28px}
+.unghie a,.unghie a:nth-child(odd){font-size:13px;padding:7px 0}
+@media (max-width:759px){
+  .unghie{width:auto;flex-wrap:wrap;overflow:visible}
+  .unghie a,.unghie a:nth-child(odd){flex:0 0 calc(100% / 11);min-width:0;padding:9px 0;font-size:14px}
+}
+.cronologia h3 a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}

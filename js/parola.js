@@ -46,6 +46,7 @@
   function paginaBreve(el, k, S, espr) {
     const f = S.f || k;
     document.title = f + " · Il vocabolario del Parlamento";
+    G.anteprima("«" + f + "» in Parlamento", "«" + f + "» nei dibattiti del Parlamento italiano dal 1848 al 2022: quante volte è stata detta, in quali anni, da chi e da quali partiti.", "p");
     document.getElementById("bric").textContent = f;
     const p0 = S.p[0];
     return G.carica("base.json").then((B) => {
@@ -90,6 +91,7 @@
   function pagina(el, C, D, altre, B, E, S) {
     const w = C.w, f = C.forma;
     document.title = f + " · Il vocabolario del Parlamento";
+    G.anteprima("«" + f + "» in Parlamento", "«" + f + "» nei dibattiti del Parlamento italiano dal 1848 al 2022: quante volte è stata detta, in quali anni, da chi e da quali partiti.", "p");
     document.getElementById("bric").textContent = f;
     const tc = C.pm.nc.reduce((a, b) => a + b, 0), ts = C.pm.ns.reduce((a, b) => a + b, 0);
     const pk = G.picco(C.pm.m);

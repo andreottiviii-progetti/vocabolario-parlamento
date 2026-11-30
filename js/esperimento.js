@@ -15,6 +15,7 @@
       }
       const e = E.elenco[i];
       document.title = e.cod + " " + e.titolo + " · Il vocabolario del Parlamento";
+      G.anteprima(e.cod + " " + e.titolo, "Esperimento " + e.cod + ": " + e.titolo + ". Esito: " + e.esito + ". Ipotesi, misura e limiti, sui dibattiti del Parlamento italiano 1848-2022.", "cod");
       document.getElementById("bric").textContent = e.cod;
       const base = (e.cod.match(/^H\d+/) || [e.cod])[0];
       const fratelli = E.elenco.filter((x) => x !== e && (x.cod.match(/^H\d+/) || [""])[0] === base);

@@ -135,6 +135,25 @@
   /* i nomi con cui le storie chiamano i partiti non sempre sono gli id delle pagine: qui si portano all'id giusto; «Misto» non ha pagina */
   const ALIAS_PARTITO = { PD: "PDS/DS/PD", PDS: "PDS/DS/PD", DS: "PDS/DS/PD", "PCI-PDS-PD": "PDS/DS/PD", "PDS-DS-PD": "PDS/DS/PD", FI: "FI/PdL", "Forza Italia": "FI/PdL", "Lega Nord": "Lega", "Rifondazione comunista": "PRC", SI: "SEL/LeU/SI" };
   G.lPartito = (id, testo) => id === "Misto" ? G.esc(testo || id) : `<a class="lk" href="partito.html?id=${encodeURIComponent(ALIAS_PARTITO[id] || id)}">${G.esc(testo || id)}</a>`;
+  /* anteprima per Google e per i link condivisi: titolo, descrizione e indirizzo canonico propri della pagina
+     (chiave = il parametro che identifica la pagina, es. "id" per le storie) */
+  G.anteprima = function (titolo, descrizione, chiave) {
+    const meta = (attr, nome, val) => {
+      let m = document.head.querySelector(`meta[${attr}="${nome}"]`);
+      if (!m) { m = document.createElement("meta"); m.setAttribute(attr, nome); document.head.appendChild(m); }
+      m.setAttribute("content", val);
+    };
+    const d = String(descrizione || "").replace(/\s+/g, " ").trim();
+    const desc = d.length > 160 ? d.slice(0, 157).replace(/\s+\S*$/, "") + "…" : d;
+    if (desc) { meta("name", "description", desc); meta("property", "og:description", desc); }
+    meta("property", "og:title", titolo);
+    if (chiave && G.param(chiave)) {
+      const url = location.origin + location.pathname + "?" + chiave + "=" + encodeURIComponent(G.param(chiave));
+      let l = document.head.querySelector('link[rel="canonical"]');
+      if (!l) { l = document.createElement("link"); l.rel = "canonical"; document.head.appendChild(l); }
+      l.href = url; meta("property", "og:url", url);
+    }
+  };
   G.lPersona = (id, testo) => `<a class="lk" href="persona.html?id=${encodeURIComponent(id)}">${G.esc(testo)}</a>`;
   G.lEsp = (cod) => `<a class="lk cod" href="esperimento.html?cod=${encodeURIComponent(cod)}">${G.esc(cod)}</a>`;
   G.classeEsito = (e) => (e === "regge" ? "regge" : e === "in parte" ? "parte" : e === "smentita" ? "smentita" : "altro");

@@ -15,10 +15,11 @@
 
   function pagina(el, St, IX, E) {
     document.title = St.titolo + " · Il vocabolario del Parlamento";
+    G.anteprima(St.titolo, St.sottotitolo || St.occhiello, "id");
     document.getElementById("bric").textContent = "n. " + (IX.storie.find((s) => s.id === St.id) || {}).n;
     const anni = (St.anni || []).map(Number).filter(Boolean);
     if (anni.length) G.dove([Math.min(...anni), Math.max(...anni), St.occhiello || anni.join("-")]); else document.getElementById("dove").remove();
-    const regno = anni.length && Math.max(...anni) < 1946;
+    const regno = anni.length && Math.max(...anni) < 1948;
     const esp = (St.ipotesi || []).map((c) => E.elenco.find((e) => e.cod === c) || E.elenco.find((e) => e.cod.startsWith(c))).filter(Boolean);
     // i collegamenti alle persone e alle parole sono già nel file della storia (scritti da g6_storie.py): la pagina non apre più gli elenchi di tutti
     const PL = St.persone_link || {}, WL = St.parole_link || {};
