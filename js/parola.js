@@ -163,7 +163,7 @@
     document.getElementById("anni-top").innerHTML = anni.map((x) => `<li><span>${G.lAnno(x[0])}</span><span>${G.num1(x[1])} per milione</span></li>`).join("");
     // collegamenti
     const col = [];
-    storie.forEach((s) => col.push(`<a href="storia.html?id=${s.id}">${G.esc(s.titolo)}</a><span class="et">storia</span>`));
+    storie.forEach((s) => col.push(`<a href="${G.urlStoria(s.id)}">${G.esc(s.titolo)}</a><span class="et">storia</span>`));
     esp.slice(0, 8).forEach((e) => col.push(`${G.lEsp(e.cod)} ${G.esc(e.titolo)}<span class="et">${G.esito(e.esito)}</span>`));
     if (legPk) col.push(`<a href="legislatura.html?id=${legPk.id}">${G.esc(legPk.nome)}</a><span class="et">legislatura</span>`);
     document.getElementById("colleg").innerHTML = col.length ? col.map((x) => `<li>${x}</li>`).join("") : '<li class="grigio">Nessuna storia o esperimento cita questa parola.</li>';

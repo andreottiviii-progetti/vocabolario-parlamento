@@ -65,7 +65,7 @@
       if (br) br.innerHTML = `<a href="index.html">Home</a> › <a href="percorsi.html">Percorsi</a> › ${G.esc(P.titolo)}`;
       const tappe = P.tappe.map((t, i) => `<li class="tappa">
           <span class="t-num">${i + 1}</span>
-          <div>${t.storie.map((s) => `<p class="t-occ">${G.esc(s.occhiello)}${s.verdetto && s.verdetto !== "descrittiva" ? " · " + G.esito(s.verdetto) : ""}</p><h3><a class="lk" href="storia.html?id=${encodeURIComponent(s.id)}">${G.esc(s.titolo)}</a></h3>`).join("")}
+          <div>${t.storie.map((s) => `<p class="t-occ">${G.esc(s.occhiello)}${s.verdetto && s.verdetto !== "descrittiva" ? " · " + G.esito(s.verdetto) : ""}</p><h3><a class="lk" href="${G.urlStoria(s.id)}">${G.esc(s.titolo)}</a></h3>`).join("")}
           ${t.nota ? `<p>${t.nota}</p>` : ""}</div>
         </li>${t.passaggio ? `<li class="passaggio"><p>${t.passaggio}</p></li>` : ""}`).join("");
       el.innerHTML = `<p class="occhiello">Percorso · ${ANNI[P.id] || ""}</p>
@@ -75,7 +75,7 @@
         ${P.tesi ? `<p class="colonna-testo">${P.tesi}</p>` : ""}
         <section class="sezione"><div id="g-ingresso"></div></section>
         <section class="sezione"><div class="testa"><h2>${P.tappe.length} tappe</h2></div><ol class="tappe" style="--col:${col[0]}">${tappe}</ol></section>
-        ${P.lato.length ? `<section class="sezione"><div class="testa"><h2>Storie vicine</h2></div><ul class="lista-lato">${P.lato.map((s) => `<li><a class="lk" href="storia.html?id=${encodeURIComponent(s.id)}">${G.esc(s.titolo)}</a></li>`).join("")}</ul></section>` : ""}
+        ${P.lato.length ? `<section class="sezione"><div class="testa"><h2>Storie vicine</h2></div><ul class="lista-lato">${P.lato.map((s) => `<li><a class="lk" href="${G.urlStoria(s.id)}">${G.esc(s.titolo)}</a></li>`).join("")}</ul></section>` : ""}
         <section class="sezione" id="fondo"></section>`;
       const fondo = document.getElementById("fondo");
       if (P.id === "prima-repubblica" || P.id === "partiti") {

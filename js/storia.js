@@ -1,4 +1,5 @@
-/* Pagina di una storia: storia.html?id=tangentopoli-entra-in-aula */
+/* Pagina di una storia: storia/tangentopoli-entra-in-aula/ (file storia/<id>/index.html, scritto da g6d_storie_condivisione.py).
+   Il vecchio indirizzo storia.html?id=<id> rimanda a quello nuovo. */
 (function () {
   "use strict";
   const ROM = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV", "XXVI", "XXVII", "XXVIII", "XXIX", "XXX"];
@@ -6,8 +7,10 @@
     G.testata({ attivo: "Storie" });
     G.piede();
     const el = document.getElementById("contenuto");
-    const id = G.param("id");
+    const id = G.param("id") || document.body.dataset.storia;
     if (!id) { location.replace("storie.html"); return; }
+    // vecchio indirizzo (storia.html?id=...): si va subito a quello nuovo, che è quello da condividere (resta l'eventuale #ancora)
+    if (!document.body.dataset.storia) { location.replace("/" + G.urlStoria(id) + location.hash); return; }
     return Promise.all([G.carica("storie/" + id + ".json"), G.carica("storie/indice.json"), G.carica("esperimenti.json")])
       .then(([St, IX, E]) => pagina(el, St, IX, E))
       .catch((e) => { console.error(e); G.nonTrovato(el, "Questa storia non c'è."); });
@@ -15,7 +18,7 @@
 
   function pagina(el, St, IX, E) {
     document.title = St.titolo + " · Il vocabolario del Parlamento";
-    G.anteprima(St.titolo, St.sottotitolo || St.occhiello, "id");
+    G.anteprima(St.titolo, St.sottotitolo || St.occhiello, null, G.urlStoria(St.id));
     document.getElementById("bric").textContent = "n. " + (IX.storie.find((s) => s.id === St.id) || {}).n;
     const anni = (St.anni || []).map(Number).filter(Boolean);
     if (anni.length) G.dove([Math.min(...anni), Math.max(...anni), St.occhiello || anni.join("-")]); else document.getElementById("dove").remove();
@@ -47,8 +50,8 @@
         <div class="c3 fil">${St.partiti.length || St.persone.length ? `<h2 class="rubrica">Partiti e persone</h2><p class="parole-nuvola">${St.partiti.map((p) => G.lPartito(p, p)).join(" ")} ${St.persone.map(persona).join(" ")}</p>` : ""}</div>
         <div class="c3 fil">${coll.length ? `<h2 class="rubrica">Vedi anche</h2>${coll.map(G.voceStoria).join("")}` : ""}</div>
       </section>
-      <nav class="prec-succ" aria-label="Storie vicine"><span>${prec ? `<a href="storia.html?id=${prec.id}">◂ ${G.esc(prec.titolo)}</a>` : ""}</span><span>${succ ? `<a href="storia.html?id=${succ.id}">${G.esc(succ.titolo)} ▸</a>` : ""}</span></nav>`;
-    G.guideVicine(prec ? ["storia.html?id=" + prec.id, prec.titolo] : ["storie.html", "tutte le storie"], succ ? ["storia.html?id=" + succ.id, succ.titolo] : ["storie.html", "tutte le storie"]);
+      <nav class="prec-succ" aria-label="Storie vicine"><span>${prec ? `<a href="${G.urlStoria(prec.id)}">◂ ${G.esc(prec.titolo)}</a>` : ""}</span><span>${succ ? `<a href="${G.urlStoria(succ.id)}">${G.esc(succ.titolo)} ▸</a>` : ""}</span></nav>`;
+    G.guideVicine(prec ? [G.urlStoria(prec.id), prec.titolo] : ["storie.html", "tutte le storie"], succ ? [G.urlStoria(succ.id), succ.titolo] : ["storie.html", "tutte le storie"]);
     G.nelRacconto("#nel-racconto", "storie", St.id);
     const box = d3.select("#grafici");
     St.grafici.forEach((g, i) => {

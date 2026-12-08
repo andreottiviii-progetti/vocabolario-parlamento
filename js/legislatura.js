@@ -108,7 +108,7 @@
     const os = (L.oratori.senato || []).slice(0, 12);
     document.getElementById("senato").innerHTML = os.length ? G.barre(os.map((o) => [lk(o), o[2]])) : '<p class="grigio">Il Senato non ha un archivio per questa legislatura.</p>';
     document.getElementById("t-esp").innerHTML = esp.length ? '<table class="fitta"><thead><tr><th>codice</th><th>esperimento</th><th>esito</th></tr></thead><tbody>' + esp.map((e) => `<tr><td>${G.lEsp(e.cod)}</td><td>${G.esc(e.titolo)}</td><td>${G.esito(e.esito)}</td></tr>`).join("") + "</tbody></table>" : '<p class="grigio">Nessun esperimento cita questi anni.</p>';
-    document.getElementById("storie").innerHTML = storie.length ? storie.map((s) => `<li><a href="storia.html?id=${s.id}">${G.esc(s.titolo)}</a></li>`).join("") : '<li class="grigio">Nessuna storia per ora.</li>';
+    document.getElementById("storie").innerHTML = storie.length ? storie.map((s) => `<li><a href="${G.urlStoria(s.id)}">${G.esc(s.titolo)}</a></li>`).join("") : '<li class="grigio">Nessuna storia per ora.</li>';
   }
 
   function nomeLeg(B, id) { const l = B.legislature.find((x) => x.id === id); return l ? l.nome : id; }

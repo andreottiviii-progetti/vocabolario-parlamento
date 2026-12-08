@@ -10,7 +10,7 @@
       const atl = E.filoni.filter((f) => /^Temi|Esteri/.test(f));
       el.innerHTML = `<h1 class="titolo-pagina" style="font-size:clamp(48px,7vw,96px)">40 temi trovati da un programma, 27 di contenuto e 13 di procedura</h1>
         <p class="sommario">Un programma raggruppa le parole che compaiono insieme e ne ricava i temi; i nomi li abbiamo dati noi. Per ogni tema: quanta parte dell'aula occupa anno per anno e le sue parole. Accanto ai temi automatici ci sono gli atlanti degli esperimenti: mafie, terrorismo, Europa, migrazioni, Mezzogiorno, Chiesa, lavoro, colonie, debito, donne, diritti, media, energia, emergenza, tasse, droga, scuola, calcio.</p>
-        <p class="piccolo grigio">I temi sono misurati sulla Camera. L'attenzione cambia a strappi, e una parte degli strappi è caso: vedi la <a href="storia.html?id=agenda-a-scatti">storia sull'agenda</a>.</p>
+        <p class="piccolo grigio">I temi sono misurati sulla Camera. L'attenzione cambia a strappi, e una parte degli strappi è caso: vedi la <a href="storia/agenda-a-scatti/">storia sull'agenda</a>.</p>
         <div id="g-calore"></div>
         <section class="sezione"><div class="testa"><h2>I temi uno per uno</h2></div><div class="tab-scorre" id="tab"></div></section>
         <section class="sezione"><div class="testa"><h2>Gli atlanti</h2></div><p class="sotto-titolo">Gli esperimenti sui temi, raccolti per argomento: mafie, Europa, migrazioni, colonie, terrorismo, donne, media, energia e gli altri.</p><div class="griglia" id="atlanti"></div></section>`;

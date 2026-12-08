@@ -136,8 +136,9 @@
   const ALIAS_PARTITO = { PD: "PDS/DS/PD", PDS: "PDS/DS/PD", DS: "PDS/DS/PD", "PCI-PDS-PD": "PDS/DS/PD", "PDS-DS-PD": "PDS/DS/PD", FI: "FI/PdL", "Forza Italia": "FI/PdL", "Lega Nord": "Lega", "Rifondazione comunista": "PRC", SI: "SEL/LeU/SI" };
   G.lPartito = (id, testo) => id === "Misto" ? G.esc(testo || id) : `<a class="lk" href="partito.html?id=${encodeURIComponent(ALIAS_PARTITO[id] || id)}">${G.esc(testo || id)}</a>`;
   /* anteprima per Google e per i link condivisi: titolo, descrizione e indirizzo canonico propri della pagina
-     (chiave = il parametro che identifica la pagina, es. "id" per le storie) */
-  G.anteprima = function (titolo, descrizione, chiave) {
+     (chiave = il parametro che identifica la pagina, es. "id" per le storie;
+     percorso = indirizzo fisso della pagina, senza parametro, es. "storia/<id>/": se c'è, vale al posto della chiave) */
+  G.anteprima = function (titolo, descrizione, chiave, percorso) {
     const meta = (attr, nome, val) => {
       let m = document.head.querySelector(`meta[${attr}="${nome}"]`);
       if (!m) { m = document.createElement("meta"); m.setAttribute(attr, nome); document.head.appendChild(m); }
@@ -147,13 +148,15 @@
     const desc = d.length > 160 ? d.slice(0, 157).replace(/\s+\S*$/, "") + "…" : d;
     if (desc) { meta("name", "description", desc); meta("property", "og:description", desc); }
     meta("property", "og:title", titolo);
-    if (chiave && G.param(chiave)) {
-      const url = location.origin + location.pathname + "?" + chiave + "=" + encodeURIComponent(G.param(chiave));
+    if (percorso || (chiave && G.param(chiave))) {
+      const url = percorso ? location.origin + "/" + percorso : location.origin + location.pathname + "?" + chiave + "=" + encodeURIComponent(G.param(chiave));
       let l = document.head.querySelector('link[rel="canonical"]');
       if (!l) { l = document.createElement("link"); l.rel = "canonical"; document.head.appendChild(l); }
       l.href = url; meta("property", "og:url", url);
     }
   };
+  /* indirizzo di una storia: una cartella propria (storia/<id>/), così il link condiviso mostra il titolo vero e l'immagine della storia */
+  G.urlStoria = (id) => "storia/" + encodeURIComponent(id) + "/";
   G.lPersona = (id, testo) => `<a class="lk" href="persona.html?id=${encodeURIComponent(id)}">${G.esc(testo)}</a>`;
   G.lEsp = (cod) => `<a class="lk cod" href="esperimento.html?cod=${encodeURIComponent(cod)}">${G.esc(cod)}</a>`;
   G.classeEsito = (e) => (e === "regge" ? "regge" : e === "in parte" ? "parte" : e === "smentita" ? "smentita" : "altro");
@@ -654,7 +657,7 @@
   G.TONO_SCURO = { "#2454FF": "#1B3FCC", "#00A3AD": "#00757D", "#7B3FE4": "#5B2BB5", "#E5007D": "#B80064", "#F56300": "#B84A00", "#00A85A": "#007A41", "#16181D": "#16181D", "#E3120B": "#C00F09" };
   /* tessere delle storie, di misura diversa */
   /* le storie come rimandi di un vocabolario: → titolo, epoca in corsivo, verdetto; la smentita col quadrato rosso */
-  G.voceStoria = (s) => `<p class="rimando">${s.verdetto === "smentita" ? '<span class="sm" aria-hidden="true">■</span>' : '<span class="fr" aria-hidden="true">→</span>'} <a href="storia.html?id=${s.id}">${G.esc(s.titolo)}</a> <i>${G.esc(s.occhiello || s.filone || "")}</i>${s.verdetto ? " " + G.esito(s.verdetto) : ""}</p>`;
+  G.voceStoria = (s) => `<p class="rimando">${s.verdetto === "smentita" ? '<span class="sm" aria-hidden="true">■</span>' : '<span class="fr" aria-hidden="true">→</span>'} <a href="${G.urlStoria(s.id)}">${G.esc(s.titolo)}</a> <i>${G.esc(s.occhiello || s.filone || "")}</i>${s.verdetto ? " " + G.esito(s.verdetto) : ""}</p>`;
   G.tessere = function (storie, max) {
     return '<div class="rimandi">' + storie.slice(0, max || 8).map(G.voceStoria).join("") + "</div>";
   };

@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 USCITA = os.path.join(SITO, "_schermate")
 CONSEGNA = [("index.html", 1440, "home_1440.png"), ("index.html", 390, "home_390.png"),
             ("parola.html?p=tangentopoli", 1440, "parola_1440.png"), ("partito.html?id=PCI", 1440, "partito_1440.png"),
-            ("legislatura.html?id=repubblica-7", 1440, "legislatura_1440.png"), ("storia.html?id=tangentopoli-entra-in-aula", 1440, "storia_1440.png"),
+            ("legislatura.html?id=repubblica-7", 1440, "legislatura_1440.png"), ("storia/tangentopoli-entra-in-aula/", 1440, "storia_1440.png"),
             ("esperimenti.html", 1440, "esperimenti_1440.png"), ("metodo.html", 1440, "metodo_1440.png")]
 
 

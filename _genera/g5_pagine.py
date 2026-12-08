@@ -128,7 +128,7 @@ def home():
 <section class="blocco g12" id="esteri-home" aria-label="Tavola seconda: amici e nemici">
 <figure class="tavola s8"><figcaption><span class="num">Tav. II</span> <a href="esteri.html" id="am-titolo">Amici e nemici dell'Italia</a></figcaption><div class="leg" id="leg"></div><div id="g-strisce"></div>
 <p class="did">Come l'aula parla di sette paesi, anno per anno: sopra la riga quando accanto al nome ci sono parole da nemico, sotto quando sono da amico (media di tre anni). Per la Jugoslavia il segno lo dà il giudice automatico. <a href="esteri.html">I sedici paesi, uno per uno →</a></p></figure>
-<figure class="tavola media s4"><figcaption><span class="num">Tav. III</span> <a id="gu-titolo" href="storia.html?id=missione-o-guerra">Missione o guerra</a></figcaption><div id="g-manubri"></div>
+<figure class="tavola media s4"><figcaption><span class="num">Tav. III</span> <a id="gu-titolo" href="storia/missione-o-guerra/">Missione o guerra</a></figcaption><div id="g-manubri"></div>
 <p class="did" id="gu-did"></p></figure>
 </section>
 <section class="blocco g12" aria-label="Partiti, risate, smentite">
@@ -145,7 +145,7 @@ def home():
 <div class="listino" id="listino"></div></section>
 <section class="blocco g12" aria-label="Percorsi, frase, risate">
 <div class="s4"><h2 class="rubrica"><a href="percorsi.html">Otto percorsi</a></h2><div class="percorsi-voci" id="percorsi-voci"></div></div>
-<figure class="tavola media s4"><figcaption><span class="num">Tav. VI</span> <a id="fr-titolo" href="storia.html?id=repubblica-non-si-semplifica">La frase della Camera</a></figcaption><div id="g-frasi"></div><p class="did">Parole per frase alla Camera, una tacca per legislatura. In grigio il Parlamento di Torino.</p></figure>
+<figure class="tavola media s4"><figcaption><span class="num">Tav. VI</span> <a id="fr-titolo" href="storia/repubblica-non-si-semplifica/">La frase della Camera</a></figcaption><div id="g-frasi"></div><p class="did">Parole per frase alla Camera, una tacca per legislatura. In grigio il Parlamento di Torino.</p></figure>
 <div class="s4"><h2 class="rubrica"><a href="risate_migliori.html">Le risate migliori</a></h2><div id="risate-scelte"></div><p class="did"><a href="risate_migliori.html">Tutte le risate e gli insulti scelti, epoca per epoca →</a></p></div>
 </section>
 <section class="blocco" id="storie-home" aria-label="Vedi anche: le storie"><h2 class="titolo-sezione">Vedi anche <span id="n-storie"></span> <small><a href="esperimenti.html">tutte le <b data-conto="storie"></b> storie, esperimento per esperimento</a></small></h2>
@@ -214,14 +214,14 @@ PAPER = """<div class="briciole"><a href="index.html">Home</a> › Paper</div>
 <h2 class="titolo-medio">Che lingua parla l'aula? L'italiano del Parlamento e il resoconto che lo scrive (1848-2022)</h2>
 <p>La lingua dell'aula non si semplifica con regolarità: all'Unità la frase della Camera perde sette parole di colpo, poi resta quasi ferma; quello che cambia piano e sempre è la forma, con le parole e le grafie antiche che spariscono. Con la Repubblica diventa più burocratica, e nel 1994 non cambia. Ma ogni misura di stile passa da chi scrive il resoconto: il paper ricostruisce le date in cui cambia la trascrizione e separa ciò che è dell'aula da ciò che è dello stenografo.</p>
 <p class="segnaposto"><b>PDF in preparazione.</b></p>
-<p class="vedi">Leggi anche: <a href="storia.html?id=semplificazione-ottocento">la semplificazione dell'Ottocento</a> <a href="storia.html?id=antilingua-repubblica">l'antilingua della Repubblica</a> <a href="storia.html?id=resoconto-nove-date">le date del resoconto</a> <a href="storia.html?id=salto-1994-non-ce">il salto del 1994 che non c'è</a></p>
+<p class="vedi">Leggi anche: <a href="storia/semplificazione-ottocento/">la semplificazione dell'Ottocento</a> <a href="storia/antilingua-repubblica/">l'antilingua della Repubblica</a> <a href="storia/resoconto-nove-date/">le date del resoconto</a> <a href="storia/salto-1994-non-ce/">il salto del 1994 che non c'è</a></p>
 </article>
 <article class="c5 fil" id="chi">
 <p class="occhiello">Working paper</p>
 <h2 class="titolo-medio">Chi parla come chi</h2>
 <p>Che cosa distingue la lingua di un partito da quella di un altro alla Camera, dal 1948 al 2022. La prima differenza è tra chi governa e chi si oppone, la seconda tra destra e sinistra. Tra il 1976 e il 1979 il PCI si avvicina alla lingua della DC e la DC resta dov'era; nel 2018 il M5S passa in pochi mesi dalla lingua dell'opposizione a quella della maggioranza.</p>
 <p class="segnaposto"><b>PDF in preparazione.</b></p>
-<p class="vedi">Leggi anche: <a href="storia.html?id=mappa-partiti-governo-opposizione">governo e opposizione</a> <a href="storia.html?id=compromesso-storico-pci-verso-dc">il PCI verso la DC</a> <a href="storia.html?id=potere-cambia-la-lingua">il potere cambia la lingua</a> <a href="storia.html?id=m5s-2018-lingua-di-governo">il M5S nel 2018</a></p>
+<p class="vedi">Leggi anche: <a href="storia/mappa-partiti-governo-opposizione/">governo e opposizione</a> <a href="storia/compromesso-storico-pci-verso-dc/">il PCI verso la DC</a> <a href="storia/potere-cambia-la-lingua/">il potere cambia la lingua</a> <a href="storia/m5s-2018-lingua-di-governo/">il M5S nel 2018</a></p>
 </article>
 </div>"""
 
@@ -577,9 +577,12 @@ def main():
             pagine["metodo.html"] = guscio("Metodo e limiti · Il vocabolario del Parlamento", "Come sono contate le parole, quando cambia il resoconto, il giudice automatico, i limiti dei dati.", "metodo.js",
                                            testa_m + '<article class="c8 colonna-testo" id="testo-metodo"><h1 class="titolo-pagina" style="font-size:clamp(48px,6vw,88px)">' + T.get("metodo_titolo", "Metodo e limiti") + "</h1>" + corpo_m + "</article>" + aside_m,
                                            attivo="Metodo e limiti")
+    # la pagina «non trovata» la mostra GitHub Pages a qualunque indirizzo (anche storia/<id>/ sbagliato): con <base href="/"> css, script e link si trovano sempre
+    pagine["404.html"] = pagine["404.html"].replace('<meta charset="utf-8">', '<meta charset="utf-8">' + chr(10) + '<base href="/">', 1)
     for nome, html in pagine.items():
         open(os.path.join(SITO, nome), "w", encoding="utf-8", newline="\n").write(html)
-    open(os.path.join(SITO, "robots.txt"), "w", encoding="utf-8", newline="\n").write("User-agent: *\nDisallow: /\n")
+    # dall'uscita (8/12/2026) il sito e' aperto ai motori di ricerca: robots.txt dice di si' e indica la mappa del sito
+    open(os.path.join(SITO, "robots.txt"), "w", encoding="utf-8", newline="\n").write("User-agent: *\nAllow: /\n\nSitemap: https://vocabolariodelparlamento.it/sitemap.xml\n")
     # prime volte nel senso di oggi: il file della lettura (g9b) passa al sito così com'è
     fs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prime_senso.json")
     if os.path.exists(fs):

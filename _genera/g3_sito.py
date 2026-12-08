@@ -480,7 +480,7 @@ def main():
                 h = html_escape(testo)
                 h = re.sub(r"\*\*(.+?)\*\*", r'<span class="n">\1</span>', h, count=1)
                 h = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", h)
-                breve.append(h + ' <a href="storia.html?id=%s">La storia</a>' % sid)
+                breve.append(h + ' <a href="storia/%s/">La storia</a>' % sid)
         for cod, testo, sid in re.findall(r"^\d+\. \*\*(H\w+)\*\* (.+?) → `([a-z0-9-]+)`\s*$", blocco("Gli esperimenti"), re.M):
             e = next((x for x in esp if x["cod"] == cod), None)
             if e:

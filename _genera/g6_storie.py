@@ -315,7 +315,7 @@ def porte_html(t):
         return ""
     h = md_inline(re.sub(r"`([a-z0-9-]+)`", r"[[\1]]", t))
     h = re.sub(r"\b[Ss]tori[ae]\s+(?=\[\[)", "", h)
-    h = re.sub(r"\[\[([a-z0-9-]+)\]\]", r'<a class="lk" href="storia.html?id=\1">la storia</a>', h)
+    h = re.sub(r"\[\[([a-z0-9-]+)\]\]", r'<a class="lk" href="storia/\1/">la storia</a>', h)
     h = re.sub(r"\b(H\d+[a-z]?)\b", r'<a class="lk" href="esperimento.html?cod=\1">\1</a>', h)
     h = re.sub(r"«([^»]{2,40})»", lambda m: '«<a class="lk" href="parola.html?p=%s">%s</a>»' % (m.group(1).lower(), m.group(1)), h)
     return h

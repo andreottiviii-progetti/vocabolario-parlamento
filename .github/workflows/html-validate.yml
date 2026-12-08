@@ -13,4 +13,4 @@ jobs:
         with:
           node-version: 20
       - name: html-validate
-        run: npx --yes html-validate@8 "*.html"
+        run: npx --yes html-validate@8 "*.html" "storia/*/index.html"

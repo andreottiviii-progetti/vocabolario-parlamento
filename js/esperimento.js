@@ -35,7 +35,7 @@
             <p class="piccolo grigio">L'esito è quello dell'elenco degli esperimenti, alla lettera: la regola del verdetto è stata scritta prima di misurare. <a href="metodo.html">Come funziona</a></p>
           </div>
           <aside class="c4 fil">
-            <h3 class="titolo-piccolo">Storie</h3><ul class="fatti">${storie.length ? storie.map((s) => `<li><a href="storia.html?id=${s.id}">${G.esc(s.titolo)}</a></li>`).join("") : '<li class="grigio">Nessuna storia per ora.</li>'}</ul>
+            <h3 class="titolo-piccolo">Storie</h3><ul class="fatti">${storie.length ? storie.map((s) => `<li><a href="${G.urlStoria(s.id)}">${G.esc(s.titolo)}</a></li>`).join("") : '<li class="grigio">Nessuna storia per ora.</li>'}</ul>
             ${fratelli.length ? `<h3 class="titolo-piccolo" style="margin-top:18px">La stessa ipotesi</h3><ul class="fatti">${fratelli.map((x) => `<li>${G.lEsp(x.cod)} ${G.esc(x.titolo)}<span class="et">${G.esito(x.esito)}</span></li>`).join("")}</ul>` : ""}
           </aside>
         </section>

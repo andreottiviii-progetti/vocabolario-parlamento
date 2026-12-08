@@ -12,7 +12,7 @@ corso: il tempo «pronta_ms» dice quando la scritta è sparita, cioè quando il
 Con --tutte si misurano in fila tutte le pagine del sito (elenco PAGINE qui sotto, ognuna con un parametro d'esempio valido).
 
 USO   python -I _genera/misura_velocita.py --locale --larghezza 390 --rallenta --prove 3 --nome prima_locale_390_lento
-      python -I _genera/misura_velocita.py --locale --pagina "storia.html?id=tangentopoli-entra-in-aula" --larghezza 390 --rallenta --nome prova
+      python -I _genera/misura_velocita.py --locale --pagina "storia/tangentopoli-entra-in-aula/" --larghezza 390 --rallenta --nome prova
       python -I _genera/misura_velocita.py --locale --tutte --larghezza 390 --rallenta --prove 1 --nome tutte_prima
       python -I _genera/misura_velocita.py --url https://andreottiviii-progetti.github.io/vocabolario-parlamento/ ...
 Scrive _progetto/velocita/<nome>.json e stampa la mediana delle prove.
@@ -239,7 +239,7 @@ PAGINE = [
     "index.html", "parole.html", "parola.html?p=tangentopoli", "primevolte.html", "anni.html", "anno.html?a=1976", "legislature.html",
     "legislatura.html?id=repubblica-7", "partiti.html", "partito.html?id=PCI", "persone.html", "persona.html?id=camera:p17650",
     "temi.html", "tema.html?id=1", "esperimenti.html", "esperimento.html?cod=H1", "percorsi.html", "percorso.html?id=prima-repubblica",
-    "fascismo.html", "lingue.html", "esteri.html", "risate.html", "risate_migliori.html", "storie.html", "storia.html?id=tangentopoli-entra-in-aula",
+    "fascismo.html", "lingue.html", "esteri.html", "risate.html", "risate_migliori.html", "storie.html", "storia/tangentopoli-entra-in-aula/",
     "capitolo.html?n=1", "capitolo.html?n=2", "capitolo.html?n=5", "metodo.html", "dati.html", "paper.html", "progetto.html",
 ]
 

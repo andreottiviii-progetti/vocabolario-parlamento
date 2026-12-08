@@ -206,7 +206,7 @@
     // come nel verdetto dell'esperimento: la Bosnia ha troppo poche parole e non si conta tra le operazioni col segno atteso
     const piu = righe.filter((r) => r[4] > r[2] && r[0] !== "Bosnia").length;
     $("gu-titolo").textContent = `Chi sta all'opposizione dice «guerra» più di chi governa: succede in ${piu} operazioni militari su ${righe.length}`;
-    $("gu-did").innerHTML = "Su cento volte che si parla dell'operazione, quante si dice «guerra» invece di «missione» o «operazione» (entro 30 parole dal nome del paese), Camera. Ogni intervento conta dalla parte in cui stava chi parlava quel giorno. <a href=\"storia.html?id=missione-o-guerra\">La storia →</a>";
+    $("gu-did").innerHTML = "Su cento volte che si parla dell'operazione, quante si dice «guerra» invece di «missione» o «operazione» (entro 30 parole dal nome del paese), Camera. Ogni intervento conta dalla parte in cui stava chi parlava quel giorno. <a href=\"storia/missione-o-guerra/\">La storia →</a>";
     G.bottoneCSV("#g-manubri", "missione_o_guerra", [["operazione", "guerra_su_100_chi_governa", "guerra_su_100_opposizione"]].concat(righe.map((r) => [r[0], r[2], r[4]])));
     V.fig("#g-manubri", (a, w) => {
       const T = V.tema, passo = 46, mt = 30, h = mt + righe.length * passo + 4, wl = 0;
@@ -251,7 +251,7 @@
     }
     V.barre("#g-risate", E.map((o, i) => [o.nome.length > 24 ? o.nome.slice(0, 23) + "…" : o.nome, o.rapporto, i === 0]), { wl: 150, passo: 19, fmt: (v) => V.num(v, 1) + " volte" });
     G.bottoneCSV("#g-risate", "risate_piu_del_previsto", [["oratore", "risate_osservate_su_attese"]].concat(E.map((o) => [o.nome, o.rapporto])));
-    $("smentite").innerHTML = (H.smentite_txt || []).slice(0, 5).map((s) => `<li><span class="sm" aria-hidden="true">■</span> <a href="storia.html?id=${s.storia}">${G.esc(s.testo)}</a></li>`).join("");
+    $("smentite").innerHTML = (H.smentite_txt || []).slice(0, 5).map((s) => `<li><span class="sm" aria-hidden="true">■</span> <a href="${G.urlStoria(s.storia)}">${G.esc(s.testo)}</a></li>`).join("");
     const tot = H.esperimenti.conti.find((r) => r[0] === "Totale");
     $("n-esp").textContent = tot ? tot[7] : "";
     V.verdetti("#g-verdetti", H.esperimenti.conti, { wl: 132, passo: 13, q: 6 });
@@ -277,7 +277,7 @@
         for (let k = 0; k < 172 && sorp == null; k++) if ([0, 1, 2].every((j) => A[k + j] != null && Bq[k + j] != null && Bq[k + j] > A[k + j])) sorp = k;
         const box = document.createElement("div");
         box.className = "coppia";
-        box.innerHTML = `<p class="coppia-testa">${G.chiave(G.SCURO)}<a class="lemma" href="parola.html?p=${p}">${G.esc(H.curve[p].forma || p)}</a> <span class="fr">e</span> ${G.chiave(G.ROSSO)}<a class="lemma" href="parola.html?p=${q}">${G.esc(C.forma || q)}</a>${sorp != null ? ` <span class="anni">sorpasso nel ${1848 + sorp}</span>` : ""}</p><div class="fig" id="coppia-${p}"></div><p class="did">Volte per milione di parole, media di Camera e Senato e di tre anni; il punto è il primo anno da cui la seconda resta sopra.${p === "emigrazione" ? ` Con la misura dell'esperimento il sorpasso cade nel 1988: <a href="storia.html?id=${storia}">la storia</a>.` : storia ? ` <a href="storia.html?id=${storia}">La storia</a>.` : ""}</p>`;
+        box.innerHTML = `<p class="coppia-testa">${G.chiave(G.SCURO)}<a class="lemma" href="parola.html?p=${p}">${G.esc(H.curve[p].forma || p)}</a> <span class="fr">e</span> ${G.chiave(G.ROSSO)}<a class="lemma" href="parola.html?p=${q}">${G.esc(C.forma || q)}</a>${sorp != null ? ` <span class="anni">sorpasso nel ${1848 + sorp}</span>` : ""}</p><div class="fig" id="coppia-${p}"></div><p class="did">Volte per milione di parole, media di Camera e Senato e di tre anni; il punto è il primo anno da cui la seconda resta sopra.${p === "emigrazione" ? ` Con la misura dell'esperimento il sorpasso cade nel 1988: <a href="${G.urlStoria(storia)}">la storia</a>.` : storia ? ` <a href="${G.urlStoria(storia)}">La storia</a>.` : ""}</p>`;
         riga.replaceWith(box);
         V.fig("#coppia-" + p, (a, w) => {
           const T = V.tema, h = 64, mb = 14, mt = 8;
