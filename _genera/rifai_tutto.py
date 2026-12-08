@@ -47,7 +47,7 @@ def scansione_vecchia():
 def controlli():
     print("== controlli prima della pubblicazione", flush=True)
     esclusi = {"_progetto", "_schermate", ".git", "cache", "__pycache__"}
-    grandi, vietate, senza_noindex = [], [], []
+    grandi, vietate, con_noindex = [], [], []
     totale = 0
     for radice, cartelle, files in os.walk(SITO):
         cartelle[:] = [c for c in cartelle if c not in esclusi]
@@ -68,13 +68,13 @@ def controlli():
                         continue
                     if re.search(r"(?<![a-z])%s(?![a-z])" % re.escape(w), t):
                         vietate.append((p, w))
-                if f.endswith(".html") and 'name="robots" content="noindex, nofollow"' not in t:
-                    senza_noindex.append(p)
+                if f.endswith(".html") and "noindex" in t:  # dall'uscita (8/12/2026) nessuna pagina deve essere nascosta a Google
+                    con_noindex.append(p)
     print("   peso totale del sito: %.1f MB" % (totale / 1e6))
     print("   file oltre 2 MB:", grandi or "nessuno")
     print("   parole vietate:", vietate or "nessuna")
-    print("   pagine senza noindex:", senza_noindex or "nessuna")
-    return not grandi and not vietate and not senza_noindex
+    print("   pagine con noindex:", con_noindex or "nessuna")
+    return not grandi and not vietate and not con_noindex
 
 
 def main():

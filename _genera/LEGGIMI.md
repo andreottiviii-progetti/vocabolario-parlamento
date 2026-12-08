@@ -6,7 +6,7 @@ Tutti i numeri del sito vengono da file generati dai programmi di questa cartell
 
 - **Tutto:** `python -I _genera/rifai_tutto.py` (oppure doppio clic su `RIFAI_SITO.bat`, scelta 1). La scansione dei turni (la parte lunga, circa 10 minuti con 3 processi) si rifà da sola solo se i turni o i conteggi delle parole sono cambiati; con `--da-capo` si rifà comunque.
 - **Solo storie e testi fissi** (dopo una modifica in `_progetto/`): `python -I _genera/rifai_tutto.py --storie` (oppure `RIFAI_SITO.bat`, scelta 2).
-- Alla fine il programma controlla che nessun file superi 2 MB, che ogni pagina abbia il noindex e che nei file pubblici non ci siano parole vietate. Se scrive «TUTTO A POSTO» si può pubblicare.
+- Alla fine il programma controlla che nessun file superi 2 MB, che nessuna pagina abbia il noindex (il sito è aperto a Google dall'8/12/2026) e che nei file pubblici non ci siano parole vietate. Se scrive «TUTTO A POSTO» si può pubblicare.
 - Poi: `git add -A`, `git commit`, `git push` (GitHub Pages si aggiorna da solo).
 
 Ordine dei programmi: `g1_parole.py` → `g2_scansione.py` → `g4_parole.py` → `g3_sito.py` → `g3c_persone_pezzi.py` → `g3b_distanze.py` → `g7_scansione2.py` → `g8_sezioni.py` → `g8b_risate_frasi.py` → `g8c_insulti_inizio.py` → `g9_prime_volte.py` → `g6b_tabelline.py` → `g6c_correzioni.py` → `g6_storie.py` → `g5_pagine.py` → `g11_home_veloce.py` → `g4b_elenco_parole.py` → `g9c_prime_pagina.py` → `g12_tracker.py`; poi `g10_rapporti.py` scrive in `_progetto/` la copertura dei risultati e il conto delle frasi scartate. I file intermedi stanno in `_genera/cache/` (fuori dal repository).

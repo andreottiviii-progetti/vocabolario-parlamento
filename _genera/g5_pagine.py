@@ -1,7 +1,7 @@
 r"""g5 - Pagine HTML del sito (gusci comuni) e file scaricabili.
 
 METODO
-  Ogni pagina ha lo stesso guscio: meta robots noindex (anteprima), striscia «Anteprima, non ancora pubblicato»,
+  Ogni pagina ha lo stesso guscio (dall'uscita dell'8/12/2026 senza noindex e senza striscia «Anteprima»):
   testata di riserva leggibile senza JavaScript, contenitore principale, piede. Il contenuto delle pagine generate
   (parola, anno, legislatura, partito, persona, tema, storia, esperimento) lo scrive il programma della pagina in js/
   leggendo i dati di dati/. Le pagine di testo (metodo, dati, paper) hanno il testo qui sotto oppure, se esiste,
@@ -57,7 +57,6 @@ def guscio(titolo, descrizione, js, corpo, attivo=None, dove=False, home=False, 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <title>{titolo}</title>
 <meta name="description" content="{descrizione}">
 <link rel="preload" href="caratteri/AlegreyaSans-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -74,14 +73,13 @@ def guscio(titolo, descrizione, js, corpo, attivo=None, dove=False, home=False, 
 <meta property="og:site_name" content="Il vocabolario del Parlamento">
 <meta property="og:title" content="{titolo}">
 <meta property="og:description" content="{descrizione}">
-<meta property="og:image" content="https://andreottiviii-progetti.github.io/vocabolario-parlamento/og.png">
+<meta property="og:image" content="https://vocabolariodelparlamento.it/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 {scripts}
 </head>
 <body data-sezione="{sezione}"{' class="home-v"' if home else ''}>
-<div class="anteprima" role="note">Anteprima, non ancora pubblicato</div>
 <nav class="unghie" aria-label="Le parole dalla A alla Z">{UNGHIE}</nav>
 <div class="pagina">
 <header id="testata" class="testatina{' home' if home else ''}">
