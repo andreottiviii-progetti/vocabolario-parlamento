@@ -45,7 +45,7 @@ def guscio(titolo, descrizione, js, corpo, attivo=None, dove=False, home=False, 
     # home (v8, velocità): script con priorità alta e i dati della home già richiesti nell'intestazione, così partono
     # insieme agli script invece che dopo; le richieste meno urgenti hanno priorità bassa
     alta = ' fetchpriority="high"' if home else ""
-    scripts = "".join('<script defer%s src="js/%s"></script>' % (alta, s) for s in (["d3.min.js", "comune.js"] + pre + ([js] if js else [])))
+    scripts = "".join('<script defer%s src="js/%s"></script>' % (alta, s) for s in (["d3.min.js", "comune.js"] + pre + ([js] if js else []) + ["visite.js"]))
     if home:
         scripts += chr(10) + chr(10).join('<link rel="preload" href="dati/%s" as="fetch" crossorigin fetchpriority="%s">' % (d, "high" if k < 2 else "low") for k, d in enumerate(PRELOAD_HOME))
     # intestazione della home identica a quella che disegna G.testata (js/comune.js): così non cambia quando arriva lo script
@@ -391,6 +391,8 @@ def progetto():
 <p><b>I partiti sulla mappa.</b> Ogni partito, in ogni legislatura, è un insieme di parole: una mappa mette vicini i partiti che usano le stesse parole. Le due direzioni principali sono governo e opposizione, sinistra e destra.</p>
 <p><b>Gli esperimenti.</b> Ogni ipotesi è scritta prima di guardare i dati, con la regola che la smentirebbe. Le prove con le date finte dicono se un salto è vero. Per le domande sul tono (un paese è trattato da amico o da nemico?) un giudice automatico legge le frasi intere; vale solo se supera due controlli fissati prima.</p>
 <p><b>Lo stenografo.</b> Il resoconto non è una registrazione: le regole di chi scrive cambiano nel tempo. Il calendario dei cambi di trascrizione è segnato nei grafici, e ogni capitolo dice dove il resoconto può ingannare.</p>
+<h2 id="visite">Le visite</h2>
+<p>Il sito conta le visite con Google Analytics solo se lo accetti nell'avviso che compare alla prima visita: serve a sapere quali pagine vengono lette, niente pubblicità e niente dati usati per altri scopi (i segnali pubblicitari di Google sono spenti). Se rifiuti, o se chiudi l'avviso senza scegliere, non parte nulla. La scelta resta solo nel tuo browser e si può cambiare in qualsiasi momento: <button type="button" class="leggi" onclick="window.vdpCookie &amp;&amp; window.vdpCookie()">cambia la scelta sui cookie</button>.</p>
 <p>Tutto il metodo, con i limiti: <a class="lk" href="metodo.html">Metodo e limiti</a>. I dati da scaricare: <a class="lk" href="dati.html">Dati</a>. I due working paper: <a class="lk" href="paper.html">Paper</a>.</p>
 </div>
 <aside class="c5 fil">

@@ -592,3 +592,6 @@ a.parola-col,a.parola-col:hover{text-decoration:underline;text-decoration-thickn
   .unghie a,.unghie a:nth-child(odd){flex:0 0 calc(100% / 11);min-width:0;padding:9px 0;font-size:14px}
 }
 .cronologia h3 a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+
+/* v13 - pulsante «cambia la scelta sui cookie» nella pagina del progetto, con l aspetto di un link */
+button.leggi{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
