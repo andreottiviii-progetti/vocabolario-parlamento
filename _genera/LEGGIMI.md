@@ -9,7 +9,7 @@ Tutti i numeri del sito vengono da file generati dai programmi di questa cartell
 - Alla fine il programma controlla che nessun file superi 2 MB, che nessuna pagina abbia il noindex (il sito è aperto a Google dall'8/12/2026) e che nei file pubblici non ci siano parole vietate. Se scrive «TUTTO A POSTO» si può pubblicare.
 - Poi: `git add -A`, `git commit`, `git push` (GitHub Pages si aggiorna da solo).
 
-Ordine dei programmi: `g1_parole.py` → `g2_scansione.py` → `g4_parole.py` → `g3_sito.py` → `g3c_persone_pezzi.py` → `g3b_distanze.py` → `g7_scansione2.py` → `g8_sezioni.py` → `g8b_risate_frasi.py` → `g8c_insulti_inizio.py` → `g9_prime_volte.py` → `g6b_tabelline.py` → `g6c_correzioni.py` → `g6_storie.py` → `g5_pagine.py` → `g6d_storie_condivisione.py` → `g6e_immagini_storie.py` → `g11_home_veloce.py` → `g4b_elenco_parole.py` → `g9c_prime_pagina.py` → `g12_tracker.py`; poi `g10_rapporti.py` scrive in `_progetto/` la copertura dei risultati e il conto delle frasi scartate. I file intermedi stanno in `_genera/cache/` (fuori dal repository).
+Ordine dei programmi: `g1_parole.py` → `g2_scansione.py` → `g4_parole.py` → `g3_sito.py` → `g3d_esperimenti_aggiunti.py` → `g3c_persone_pezzi.py` → `g3b_distanze.py` → `g7_scansione2.py` → `g8_sezioni.py` → `g8b_risate_frasi.py` → `g8c_insulti_inizio.py` → `g9_prime_volte.py` → `g6b_tabelline.py` → `g6c_correzioni.py` → `g6_storie.py` → `g5_pagine.py` → `g6d_storie_condivisione.py` → `g6e_immagini_storie.py` → `g11_home_veloce.py` → `g4b_elenco_parole.py` → `g9c_prime_pagina.py` → `g12_tracker.py`; poi `g10_rapporti.py` scrive in `_progetto/` la copertura dei risultati e il conto delle frasi scartate. I file intermedi stanno in `_genera/cache/` (fuori dal repository).
 
 Le storie con il marcatore `[DA VERIFICARE` non vengono pubblicate: `g6` le salta e le elenca in `_genera/cache/storie_rapporto.txt`. Tolto il marcatore, basta il comando «solo storie».
 
@@ -52,6 +52,7 @@ Se si cambia N, o la funzione, si rifanno g4 e g9 e si cambiano `comune.py` e `j
 | Chi parla di più (home) | `dati/home.json` | `risultati/tab_oratori_top.csv` | g3 |
 | Missione o guerra (home) | `dati/home.json` (`h68`) | tabella di `risultati/note_h68_h75_h77.md` | g3 |
 | Esperimenti, verdetti, conti | `dati/esperimenti.json`, `scarica/esperimenti.csv` | `risultati/ELENCO_ESPERIMENTI.md` (senza le colonne Note e File) | g3 |
+| Esperimenti con una storia ma non ancora nell'elenco del progetto (dal 29/12/2026: H120-H124, «Le IA in Parlamento»), con i conti del loro filone | `dati/esperimenti.json`, `dati/base.json` (`conti.esperimenti`, `conti.ipotesi`) | `_progetto/ESPERIMENTI_AGGIUNTI.md` (testi della redazione); un codice che entra nell'elenco del progetto vince e la voce aggiunta si salta | g3d (dopo g3, anche con `--storie`) |
 | Eventi (solo contesto, non misurati) | `dati/base.json`, `dati/anni.json` | `dati/eventi.csv` | g3 |
 | «In breve», smentite e venti parole della home | `dati/home.json` | `_progetto/TESTI_PAGINE.md` (testi della redazione) | g3 |
 | Storie: testi, verdetti, collegamenti | `dati/storie/*.json` | `_progetto/storie/*.md`, ordine in `_progetto/storie/INDICE.md` | g6 |

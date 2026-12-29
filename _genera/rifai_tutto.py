@@ -80,6 +80,7 @@ def controlli():
 def main():
     a = sys.argv[1:]
     if "--storie" in a:
+        lancia("g3d_esperimenti_aggiunti.py")
         lancia("g3b_distanze.py")
         lancia("g6b_tabelline.py")
         lancia("g6c_correzioni.py")
@@ -99,6 +100,7 @@ def main():
         lancia("g2_scansione.py")
         lancia("g4_parole.py")
         lancia("g3_sito.py")
+        lancia("g3d_esperimenti_aggiunti.py")
         lancia("g3c_persone_pezzi.py")
         lancia("g3b_distanze.py")
         lancia("g7_scansione2.py")
