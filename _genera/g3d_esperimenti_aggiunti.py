@@ -9,7 +9,7 @@ FONTE E METODO
     precedente si tolgono e si rimettono, cosi' il programma si puo' rilanciare quante volte si vuole.
   - Conti: la riga del filone si fa dagli esiti delle voci; «Totale» e' la somma delle righe; ipotesi = codici H con lo
     stesso numero contati una volta (come g3). Gli stessi due numeri vanno in dati/base.json (conti del piede e della home).
-USCITA  dati/esperimenti.json, dati/base.json (solo conti.esperimenti e conti.ipotesi)
+USCITA  dati/esperimenti.json, dati/base.json (solo conti.esperimenti e conti.ipotesi), dati/home.json (solo esperimenti.conti)
 USO     python -I _genera/g3d_esperimenti_aggiunti.py   (dopo g3_sito.py; in rifai_tutto anche con --storie)
 """
 import json
@@ -85,6 +85,14 @@ def main():
     B["conti"]["esperimenti"] = len(E["elenco"])
     B["conti"]["ipotesi"] = E["n_ipotesi"]
     scrivi_json("base.json", B)
+
+    # la home disegna il grafico dei verdetti da home.json: stessi conti dell'elenco, cosi' non restano indietro
+    ph = os.path.join(DATI, "home.json")
+    if os.path.exists(ph):
+        H = json.load(open(ph, encoding="utf-8"))
+        if "esperimenti" in H:
+            H["esperimenti"]["conti"] = E["conti"]
+            scrivi_json("home.json", H)
     print("esperimenti aggiunti: %d %s; gia' nel progetto (saltati): %s; ora %d esperimenti su %d ipotesi"
           % (len(nuove), [v["cod"] for v in nuove], saltate or "nessuno", len(E["elenco"]), E["n_ipotesi"]), flush=True)
     fine()
